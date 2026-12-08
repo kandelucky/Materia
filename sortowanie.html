@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Stały, ciekły czy gazowy?</title>
+<style>
+:root{--solid:#d9692f;--liquid:#2f8fdc;--gas:#3f9e63;--ink:#24324a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;background:linear-gradient(#e6f4ff,#f1f8ea);color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;user-select:none;-webkit-user-select:none;overflow:hidden;height:100dvh}
+header{width:100%;max-width:920px;display:flex;align-items:center;justify-content:space-between;padding:10px 16px 6px}
+h1{font-size:clamp(18px,3.4vw,28px);margin:0;color:#2e7d32}
+.top-right{display:flex;gap:10px;align-items:center;font-size:20px;font-weight:bold}
+.iconbtn{border:none;background:#fff;border-radius:12px;padding:6px 10px;font-size:20px;cursor:pointer;box-shadow:0 2px 0 #0002}
+.progress{width:min(920px,94%);height:12px;background:#dbe6d3;border-radius:8px;overflow:hidden;flex-shrink:0}
+.progress>div{height:100%;width:0;background:#66bb6a;transition:width .4s}
+main{flex:1;width:100%;max-width:920px;display:flex;flex-direction:column;align-items:center;padding:8px 12px 16px;min-height:0}
+.question{font-size:clamp(16px,2.6vw,22px);margin:6px 0 4px;text-align:center;font-weight:bold;color:#46566e}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:190px;position:relative}
+.card{width:min(300px,72vw);min-height:180px;background:#fff;border-radius:22px;box-shadow:0 6px 0 #0001,0 10px 24px #0002;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 16px 16px;text-align:center;
+  cursor:grab;touch-action:none;position:relative;z-index:5}
+.card.dragging{cursor:grabbing;box-shadow:0 16px 34px #0003;z-index:20}
+.card .kind{position:absolute;top:9px;left:14px;font-size:12px;color:#8a97a8;letter-spacing:1px;font-weight:bold}
+.card .word{font-size:clamp(28px,5.4vw,40px);font-weight:bold}
+.card .desc{font-size:clamp(19px,3.2vw,24px);line-height:1.3}
+.card svg{width:clamp(110px,22vw,150px);height:clamp(110px,22vw,150px);pointer-events:none}
+.card .cap{font-size:17px;color:#6b7a8f;margin-top:2px}
+.pop{animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-14px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(6px)}}
+.bins{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;flex-shrink:0}
+.bin{position:relative;border:4px dashed;border-radius:22px;padding:12px 6px;text-align:center;font-size:clamp(16px,2.8vw,23px);font-weight:bold;
+  background:#ffffffaa;cursor:pointer;transition:transform .15s,background .15s;min-height:clamp(100px,18vh,140px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.bin .ico{font-size:clamp(30px,6vw,46px);line-height:1.1}
+.bin small{font-weight:normal;font-size:clamp(12px,2vw,15px);opacity:.85}
+.bin.solid{border-color:var(--solid);color:var(--solid)}
+.bin.liquid{border-color:var(--liquid);color:var(--liquid)}
+.bin.gas{border-color:var(--gas);color:var(--gas)}
+.bin.hover{transform:scale(1.07);background:#fff;border-style:solid}
+.bin.hint{animation:pulse .8s infinite;background:#fff;border-style:solid}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.bin .count{position:absolute;top:-12px;right:-8px;min-width:32px;height:32px;border-radius:16px;color:#fff;font-size:17px;
+  display:flex;align-items:center;justify-content:center;padding:0 6px;box-shadow:0 2px 0 #0002}
+.bin.solid .count{background:var(--solid)} .bin.liquid .count{background:var(--liquid)} .bin.gas .count{background:var(--gas)}
+.bump{animation:bump .35s}
+@keyframes bump{50%{transform:scale(1.15)}}
+.toast{position:absolute;top:4px;left:50%;transform:translateX(-50%);font-size:clamp(22px,4vw,32px);font-weight:bold;color:#2e7d32;
+  opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;white-space:nowrap}
+.toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:#24324a99;display:flex;align-items:center;justify-content:center;z-index:90;padding:10px}
+.modal.hidden{display:none}
+.modal-box{background:#fff;border-radius:22px;max-width:900px;width:100%;max-height:96dvh;overflow:auto;padding:16px;text-align:center;box-shadow:0 12px 40px #0004}
+.msg{background:#fff8e1;border:3px solid #ffb300;border-radius:16px;padding:10px 14px;margin-bottom:12px;font-size:clamp(16px,2.6vw,21px)}
+.msg:empty{display:none}
+.msg b.ans{font-size:1.2em}
+.sc-def{font-size:clamp(14px,2.3vw,18px);margin:0 0 10px;color:#46566e}
+.sc-top{display:inline-block;border:2px solid #66bb6a;background:#e8f5e9;border-radius:12px;padding:6px 18px;font-weight:bold;font-size:clamp(15px,2.5vw,20px);margin-bottom:10px}
+.sc-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:left}
+.sc-col{border:2px solid #81c784;border-radius:14px;padding:8px 10px;font-size:clamp(12px,2vw,16px);background:#fafffa;transition:opacity .2s}
+.sc-col h3{margin:2px 0;text-align:center;font-size:clamp(14px,2.4vw,19px)}
+.sc-ico{text-align:center;font-size:clamp(22px,4vw,32px)}
+.sc-ex{text-align:center;color:#5b6b80;border-bottom:1px dashed #a5d6a7;padding-bottom:6px;margin-bottom:4px}
+.sc-col ul{margin:4px 0 0;padding-left:18px}
+.sc-col li{margin:3px 0}
+.sc-cols.focus .sc-col{opacity:.4}
+.sc-cols.focus .sc-col.active{opacity:1;border-width:4px;border-color:#ffb300;background:#fffdf3;box-shadow:0 0 0 4px #ffe08288}
+.btn{border:none;border-radius:16px;padding:12px 26px;font-size:clamp(18px,3vw,24px);font-weight:bold;cursor:pointer;color:#fff;
+  background:#43a047;box-shadow:0 5px 0 #2e7d32;margin-top:10px;font-family:inherit}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #2e7d32}
+.overlay{position:fixed;inset:0;background:#e6f4ffee;display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.overlay.hidden{display:none}
+.panel{background:#fff;border-radius:26px;padding:26px 24px;max-width:520px;width:100%;text-align:center;box-shadow:0 12px 40px #0002}
+.panel h2{margin:0 0 6px;color:#2e7d32;font-size:clamp(24px,5vw,34px)}
+.panel p{font-size:clamp(16px,2.8vw,20px);line-height:1.4;margin:10px 0}
+.panel .icons{font-size:44px;letter-spacing:10px}
+.stars{font-size:56px;letter-spacing:6px}
+.stars .off{filter:grayscale(1);opacity:.3}
+</style>
+</head>
+<body>
+<header>
+  <h1>Stały, ciekły czy gazowy?</h1>
+  <div class="top-right">
+    <span id="score">⭐ 0</span>
+    <button class="iconbtn" id="infoBtn" title="Ściąga">ℹ️</button>
+    <button class="iconbtn" id="soundBtn" title="Dźwięk">🔊</button>
+  </div>
+</header>
+<div class="progress"><div id="bar"></div></div>
+
+<main>
+  <div class="question" id="question"></div>
+  <div class="stage" id="stage">
+    <div class="toast" id="toast"></div>
+  </div>
+  <div class="bins">
+    <div class="bin solid" data-state="solid"><span class="count">0</span><span class="ico">🧊</span>Ciało stałe<small>stan stały</small></div>
+    <div class="bin liquid" data-state="liquid"><span class="count">0</span><span class="ico">💧</span>Ciecz<small>stan ciekły</small></div>
+    <div class="bin gas" data-state="gas"><span class="count">0</span><span class="ico">🎈</span>Gaz<small>stan gazowy</small></div>
+  </div>
+</main>
+
+<div class="overlay" id="startScreen">
+  <div class="panel">
+    <h2>Stały, ciekły czy gazowy?</h2>
+    <div class="icons">🧊💧🎈</div>
+    <p>Materia występuje w <b>trzech stanach skupienia</b>.</p>
+    <p>Przeciągnij kartę do właściwego pudełka<br>albo kliknij pudełko.</p>
+    <p style="font-size:15px;color:#6b7a8f">20 kart: nazwy, opisy i obrazki.<br>Przycisk ℹ️ pokazuje ściągę.</p>
+    <button class="btn" id="startBtn">Start ▶</button>
+  </div>
+</div>
+
+<div class="modal hidden" id="schemeModal">
+  <div class="modal-box">
+    <div class="msg" id="schemeMsg"></div>
+    <p class="sc-def"><b>Materią</b> nazywamy wszystko, co można zważyć i co zajmuje określoną ilość miejsca.</p>
+    <div class="sc-top">Trzy stany skupienia materii</div>
+    <div class="sc-cols" id="scCols">
+      <div class="sc-col" data-state="solid">
+        <div class="sc-ico">❄️</div><h3>stan stały</h3>
+        <div class="sc-ex">Przykłady: lód, szkło, metale, kamień.</div>
+        <ul>
+          <li>Ciała stałe mają <b>określony kształt</b>.</li>
+          <li>Są <b>nieściśliwe</b>.</li>
+          <li>Ciała stałe mogą być:<br>– <b>twarde</b> (np. drewno),<br>– <b>plastyczne</b> (np. plastelina),<br>– <b>sprężyste</b> (np. gumka),<br>– <b>kruche</b> (np. cegła).</li>
+        </ul>
+      </div>
+      <div class="sc-col" data-state="liquid">
+        <div class="sc-ico">💧</div><h3>stan ciekły</h3>
+        <div class="sc-ex">Przykłady: woda, mleko, olej, sok.</div>
+        <ul>
+          <li>Ciecze zawsze <b>przyjmują kształt naczynia</b>, w którym się znajdują.</li>
+          <li>Są <b>nieściśliwe</b>.</li>
+          <li>Gdy przelejemy ciecz do innego naczynia, to jej <b>ilość się nie zmieni</b>.</li>
+        </ul>
+      </div>
+      <div class="sc-col" data-state="gas">
+        <div class="sc-ico">♨️</div><h3>stan gazowy</h3>
+        <div class="sc-ex">Przykłady: para wodna, powietrze.</div>
+        <ul>
+          <li>Gazy <b>nie mają określonego kształtu</b>.</li>
+          <li>Są <b>ściśliwe</b>.</li>
+          <li>Wypełniają <b>całą dostępną przestrzeń</b>. Ta sama ilość gazu może wypełnić mały balon i pokój.</li>
+        </ul>
+      </div>
+    </div>
+    <button class="btn" id="schemeBtn">Rozumiem 👍</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="endScreen">
+  <div class="panel">
+    <h2 id="endTitle">Brawo!</h2>
+    <div class="stars" id="stars"></div>
+    <p id="endText"></p>
+    <button class="btn" id="againBtn">Zagraj jeszcze raz 🔄</button>
+  </div>
+</div>
+
+<script>
+/* ---------- Obrazki (SVG) ---------- */
+const glass=(fill,top)=>`<svg viewBox="0 0 100 100"><path d="M27 14 L73 14 L66 90 Q50 94 34 90 Z" fill="#eef6fb" stroke="#90a9bb" stroke-width="3"/><path d="M30 38 L70 38 L66 88 Q50 92 34 88 Z" fill="${fill}"/><path d="M30 38 L70 38" stroke="${top}" stroke-width="3"/><path d="M36 22 L35 82" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"/></svg>`;
+const cube=(t,l,r,s)=>`<polygon points="15,35 50,18 85,35 50,52" fill="${t}" stroke="${s}" stroke-width="2"/><polygon points="15,35 50,52 50,88 15,71" fill="${l}" stroke="${s}" stroke-width="2"/><polygon points="85,35 50,52 50,88 85,71" fill="${r}" stroke="${s}" stroke-width="2"/>`;
+const balloon=(c,d)=>`<svg viewBox="0 0 100 100"><path d="M50 78 q-6 8 2 20" stroke="#777" fill="none" stroke-width="1.5"/><ellipse cx="50" cy="42" rx="27" ry="33" fill="${c}"/><polygon points="45,74 55,74 50,80" fill="${d}"/><ellipse cx="39" cy="29" rx="6" ry="11" fill="#fff" opacity=".45"/></svg>`;
+const PICS={
+  ice:`<svg viewBox="0 0 100 100">${cube('#e3f6ff','#c4e8fb','#a6daf5','#78c0e6')}<path d="M24 46 l10 5 M58 58 l0 14" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`,
+  wood:`<svg viewBox="0 0 100 100">${cube('#f1d3a5','#dcb47c','#c99c62','#a87a43')}<path d="M22 48 q8 6 22 10 M58 50 q10 6 20 0 M60 66 q10 4 20 -2" stroke="#a87a43" fill="none" stroke-width="1.5"/></svg>`,
+  brick:`<svg viewBox="0 0 100 100"><polygon points="8,46 58,30 92,42 42,58" fill="#e8895a"/><polygon points="8,46 42,58 42,80 8,68" fill="#c4643a"/><polygon points="42,58 92,42 92,64 42,80" fill="#a9512c"/></svg>`,
+  chalk:`<svg viewBox="0 0 100 100"><g transform="rotate(-20 50 50)"><rect x="12" y="40" width="68" height="20" rx="9" fill="#f5b3c6"/><ellipse cx="78" cy="50" rx="6" ry="10" fill="#fbd3de"/></g><circle cx="74" cy="80" r="3.5" fill="#f0a3b9"/><circle cx="83" cy="76" r="2.5" fill="#f0a3b9"/><circle cx="66" cy="86" r="2" fill="#f0a3b9"/></svg>`,
+  diamond:`<svg viewBox="0 0 100 100"><polygon points="20,36 36,18 64,18 80,36 50,86" fill="#86c8f8" stroke="#2f7fc4" stroke-width="2.5" stroke-linejoin="round"/><polyline points="20,36 80,36" stroke="#2f7fc4" stroke-width="2" fill="none"/><polyline points="36,18 42,36 50,86 58,36 64,18" stroke="#2f7fc4" stroke-width="2" fill="none"/><polygon points="36,18 42,36 30,36" fill="#c7e6fd"/></svg>`,
+  bell:`<svg viewBox="0 0 100 100"><circle cx="50" cy="84" r="7" fill="#8a6510"/><path d="M50 12 q-5 0 -5 5 v5 q-19 6 -21 30 l-2 17 q-5 4 -7 9 h70 q-2 -5 -7 -9 l-2 -17 q-2 -24 -21 -30 v-5 q0 -5 -5 -5z" fill="#d9a520" stroke="#9c7410" stroke-width="2"/><path d="M36 40 q-3 10 -4 26" stroke="#f6d77a" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+  plasticine:`<svg viewBox="0 0 100 100"><g transform="rotate(-15 50 50)"><rect x="16" y="28" width="68" height="12" rx="3" fill="#f2d024"/><rect x="16" y="42" width="68" height="12" rx="3" fill="#4caf50"/><rect x="16" y="56" width="68" height="12" rx="3" fill="#ff8a3d"/><rect x="16" y="70" width="68" height="12" rx="3" fill="#8e5bc4"/></g></svg>`,
+  eraser:`<svg viewBox="0 0 100 100"><g transform="rotate(-20 50 50)"><rect x="14" y="38" width="40" height="24" rx="4" fill="#e53935"/><rect x="50" y="38" width="36" height="24" rx="4" fill="#1e63c8"/><rect x="14" y="38" width="72" height="6" rx="3" fill="#fff" opacity=".3"/></g></svg>`,
+  spring:`<svg viewBox="0 0 100 100">${[0,1,2,3,4,5,6,7].map(i=>`<ellipse cx="50" cy="${18+i*9}" rx="22" ry="6" fill="none" stroke="#7d8b99" stroke-width="3.5"/>`).join('')}</svg>`,
+  nail:`<svg viewBox="0 0 100 100"><g transform="rotate(35 50 50)"><rect x="34" y="10" width="32" height="8" rx="3" fill="#8f9aa5"/><polygon points="45,18 55,18 53,80 50,92 47,80" fill="#aab4be" stroke="#6e7a86" stroke-width="1.5"/></g></svg>`,
+  stone:`<svg viewBox="0 0 100 100"><path d="M18 70 q-6 -24 16 -36 q20 -12 40 -2 q18 10 10 34 q-6 16 -34 16 q-26 0 -32 -12z" fill="#9ea7ad" stroke="#6f7a80" stroke-width="2"/><path d="M34 44 q10 -6 22 -4" stroke="#c9d0d4" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+  water:glass('#9fd4f5','#6cbbe9'),
+  milk:glass('#fffdf4','#e2dcc4'),
+  juice:glass('#f7a823','#e08a00'),
+  oil:`<svg viewBox="0 0 100 100"><rect x="42" y="6" width="16" height="10" rx="2" fill="#2e7d32"/><path d="M43 16 h14 v10 q15 8 15 24 v38 q0 6 -6 6 h-32 q-6 0 -6 -6 v-38 q0 -16 15 -24z" fill="#fffbe0" stroke="#c9a400" stroke-width="2.5"/><path d="M29 46 h42 v42 q0 4 -4 4 h-34 q-4 0 -4 -4z" fill="#f2cf2a"/><path d="M36 52 v32" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/></svg>`,
+  drop:`<svg viewBox="0 0 100 100"><path d="M50 8 C50 8 20 48 20 64 A30 30 0 0 0 80 64 C80 48 50 8 50 8Z" fill="#4fa9ea"/><path d="M34 62 q0 12 10 18" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/></svg>`,
+  balloonG:balloon('#4caf50','#3a8e3d'),
+  balloonB:balloon('#3f8ee0','#2c6fb8'),
+  kettle:`<svg viewBox="0 0 100 100"><path d="M16 40 q-7 -8 0 -15 q7 -7 0 -15" stroke="#b7c2c9" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M28 36 q-7 -8 0 -15 q7 -7 0 -15" stroke="#cfd8dc" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M28 70 L12 50 L17 47 L32 62" fill="#b0bec5" stroke="#78909c" stroke-width="2"/><path d="M70 58 q20 0 14 22" stroke="#546e7a" stroke-width="5" fill="none"/><path d="M24 92 q-4 -34 28 -38 q32 4 28 38 z" fill="#b0bec5" stroke="#78909c" stroke-width="2"/><rect x="40" y="48" width="24" height="7" rx="3" fill="#78909c"/><circle cx="52" cy="46" r="4" fill="#546e7a"/></svg>`,
+  burner:`<svg viewBox="0 0 100 100"><path d="M30 56 q-2 -14 6 -22 q0 10 6 12 q-2 -14 8 -22 q2 12 8 14 q2 -8 6 -10 q6 12 2 28z" fill="#5aa9ff"/><path d="M38 56 q0 -8 5 -12 q1 7 7 8 q1 -8 6 -12 q3 10 4 16z" fill="#bfe1ff"/><ellipse cx="50" cy="62" rx="32" ry="8" fill="#455a64"/><rect x="22" y="62" width="56" height="20" rx="4" fill="#90a4ae"/><rect x="22" y="78" width="56" height="6" rx="3" fill="#607d8b"/></svg>`
+};
+
+/* ---------- Karty ---------- */
+const STATES={
+  solid:{name:'Ciało stałe',rule:'Ciała stałe mają określony kształt.'},
+  liquid:{name:'Ciecz',rule:'Ciecze przyjmują kształt naczynia, w którym się znajdują.'},
+  gas:{name:'Gaz',rule:'Gazy zajmują całą dostępną przestrzeń.'}
+};
+const S='solid',L='liquid',G='gas';
+const ITEMS=[
+  // nazwy – ciała stałe
+  {t:'word',v:'chleb',a:S},{t:'word',v:'lód',a:S,why:'Lód to woda w stanie stałym.'},{t:'word',v:'piasek',a:S,why:'Każde ziarenko piasku to ciało stałe.'},
+  {t:'word',v:'szkło',a:S,why:'Szkło jest kruche – ale to ciało stałe.'},{t:'word',v:'kamień',a:S},{t:'word',v:'metal',a:S},
+  {t:'word',v:'wata cukrowa',a:S,why:'Wata cukrowa jest miękka, ale to ciało stałe.'},{t:'word',v:'wafel do lodów',a:S},
+  {t:'word',v:'ołówek',a:S},{t:'word',v:'gwóźdź',a:S},{t:'word',v:'miedziany drut',a:S},{t:'word',v:'plastelina',a:S,why:'Plastelina to ciało stałe plastyczne.'},
+  {t:'word',v:'kreda',a:S,why:'Kreda to ciało stałe kruche.'},{t:'word',v:'cegła',a:S,why:'Cegła to ciało stałe kruche.'},
+  {t:'word',v:'diament',a:S,why:'Diament to najtwardszy minerał na Ziemi.'},{t:'word',v:'drewniany klocek',a:S},
+  {t:'word',v:'gumka recepturka',a:S,why:'Gumka to ciało stałe sprężyste.'},{t:'word',v:'gąbka',a:S,why:'Gąbka to ciało stałe sprężyste.'},
+  // nazwy – ciecze
+  {t:'word',v:'woda',a:L},{t:'word',v:'mleko',a:L},{t:'word',v:'sok',a:L},{t:'word',v:'olej',a:L},
+  {t:'word',v:'herbata',a:L},{t:'word',v:'lemoniada',a:L},{t:'word',v:'krople deszczu',a:L,why:'Deszcz to woda w stanie ciekłym.'},
+  // nazwy – gazy
+  {t:'word',v:'powietrze',a:G,why:'Powietrza nie widać, ale to gaz – można je zważyć.'},{t:'word',v:'para wodna',a:G,why:'Para wodna to woda w stanie gazowym.'},
+  {t:'word',v:'gaz ziemny',a:G},{t:'word',v:'hel w balonie',a:G,why:'Hel wypełnia cały balon – to gaz.'},
+  {t:'word',v:'bąbelki w wodzie gazowanej',a:G,why:'Bąbelki to gaz. Woda wokół nich to ciecz.'},{t:'word',v:'powietrze w piłce plażowej',a:G},
+  // opisy – ciała stałe
+  {t:'desc',v:'Ma określony kształt.',a:S},
+  {t:'desc',v:'Samo nie zmienia kształtu. Trzeba je złamać lub zgnieść.',a:S},
+  {t:'desc',v:'Kruche – rozpada się na kawałki.',a:S,why:'Kruche są niektóre ciała stałe, np. kreda i cegła.'},
+  {t:'desc',v:'Plastyczne – można ulepić z niego dowolny kształt.',a:S,why:'Plastyczne są niektóre ciała stałe, np. plastelina.'},
+  {t:'desc',v:'Sprężyste – po zgnieceniu wraca do dawnego kształtu.',a:S,why:'Sprężyste są niektóre ciała stałe, np. gumka do ścierania.'},
+  {t:'desc',v:'Twarde – nie zmienia kształtu nawet pod uderzeniem młotka.',a:S,why:'Twarde są niektóre ciała stałe, np. diament.'},
+  // opisy – ciecze
+  {t:'desc',v:'Przyjmuje kształt naczynia, w którym się znajduje.',a:L},
+  {t:'desc',v:'Po przelaniu do innego naczynia jest jej tyle samo.',a:L},
+  {t:'desc',v:'Można ją przelać ze szklanki do butelki.',a:L},
+  {t:'desc',v:'W szklance ma kształt szklanki, a w butelce – kształt butelki.',a:L},
+  // opisy – gazy
+  {t:'desc',v:'Zajmuje całą dostępną przestrzeń.',a:G},
+  {t:'desc',v:'Gdy balon pęknie, rozprzestrzenia się w całym pokoju.',a:G},
+  {t:'desc',v:'Jest niewidoczne, ale wypełnia cały balon.',a:G},
+  {t:'desc',v:'Jest ściśliwe – można je ścisnąć.',a:G,why:'Gazy są ściśliwe. Ciała stałe i ciecze są nieściśliwe.'},
+  {t:'desc',v:'Ta sama ilość może wypełnić mały balon i cały pokój.',a:G},
+  {t:'desc',v:'Nie ma określonego kształtu i wypełnia całą dostępną przestrzeń.',a:G},
+  {t:'word',v:'drewno',a:S,why:'Drewno to ciało stałe twarde.'},
+  // obrazki
+  {t:'pic',v:'ice',cap:'kostka lodu',a:S,why:'Lód to woda w stanie stałym.'},{t:'pic',v:'brick',cap:'cegła',a:S},{t:'pic',v:'chalk',cap:'kreda',a:S},
+  {t:'pic',v:'diamond',cap:'diament',a:S},{t:'pic',v:'bell',cap:'dzwonek z metalu',a:S},{t:'pic',v:'plasticine',cap:'plastelina',a:S},
+  {t:'pic',v:'eraser',cap:'gumka do ścierania',a:S},{t:'pic',v:'wood',cap:'drewniany klocek',a:S},{t:'pic',v:'spring',cap:'sprężyna',a:S},
+  {t:'pic',v:'nail',cap:'gwóźdź',a:S},{t:'pic',v:'stone',cap:'kamień',a:S},
+  {t:'pic',v:'water',cap:'woda',a:L},{t:'pic',v:'milk',cap:'mleko',a:L},{t:'pic',v:'juice',cap:'sok',a:L},
+  {t:'pic',v:'oil',cap:'olej',a:L},{t:'pic',v:'drop',cap:'kropla wody',a:L},
+  {t:'pic',v:'balloonG',cap:'powietrze w balonie',a:G},{t:'pic',v:'balloonB',cap:'hel w balonie',a:G},
+  {t:'pic',v:'kettle',cap:'para wodna',a:G,why:'Para wodna to woda w stanie gazowym.'},{t:'pic',v:'burner',cap:'gaz ziemny',a:G}
+];
+const QUESTIONS={word:'W jakim stanie skupienia to jest?',desc:'Co tak się zachowuje?',pic:'Co widzisz na obrazku? W jakim to stanie?'};
+const KIND={word:'NAZWA',desc:'OPIS',pic:'OBRAZEK'};
+const PRAISE=['Brawo!','Super!','Świetnie!','Dokładnie!','Tak jest!','Ekstra!'];
+const ROUND_SIZE=20;
+
+/* ---------- Dźwięk ---------- */
+let soundOn=true,actx=null;
+function beep(freqs,dur=.12,type='sine'){
+  if(!soundOn)return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    const t=actx.currentTime;
+    freqs.forEach((f,i)=>{
+      const o=actx.createOscillator(),g=actx.createGain();
+      o.type=type;o.frequency.value=f;
+      g.gain.setValueAtTime(.0001,t+i*dur);
+      g.gain.exponentialRampToValueAtTime(.22,t+i*dur+.02);
+      g.gain.exponentialRampToValueAtTime(.0001,t+(i+1)*dur);
+      o.connect(g).connect(actx.destination);o.start(t+i*dur);o.stop(t+(i+1)*dur+.03);
+    });
+  }catch(e){}
+}
+const sndGood=()=>beep([660,880]),sndBad=()=>beep([320,220],.16,'triangle'),sndWin=()=>beep([523,659,784,1046],.15);
+
+/* ---------- Logika ---------- */
+const $=id=>document.getElementById(id);
+const stage=$('stage'),bins=[...document.querySelectorAll('.bin')];
+let queue=[],current=null,cardEl=null,locked=false,firstTry=0,total=0,done=0,dx=0,dy=0;
+
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+function buildRound(){
+  const round=[];
+  // 20 kart: 7 + 7 + 6 (losowo który stan ma 6)
+  const states=shuffle([S,L,G]);
+  const sizes={[states[0]]:Math.ceil(ROUND_SIZE/3),[states[1]]:Math.ceil(ROUND_SIZE/3),[states[2]]:ROUND_SIZE-2*Math.ceil(ROUND_SIZE/3)};
+  for(const st of [S,L,G]){
+    const PER_STATE=sizes[st];
+    const pool=shuffle(ITEMS.filter(i=>i.a===st));
+    const picked=[];
+    for(const t of ['word','desc','pic']){const it=pool.find(i=>i.t===t&&!picked.includes(i));if(it)picked.push(it);}
+    for(const it of pool){if(picked.length>=PER_STATE)break;if(!picked.includes(it))picked.push(it);}
+    round.push(...picked);
+  }
+  return shuffle(round).map(i=>({...i,retry:false}));
+}
+
+function startGame(){
+  queue=buildRound();total=queue.length;firstTry=0;done=0;
+  bins.forEach(b=>b.querySelector('.count').textContent='0');
+  $('score').textContent='⭐ 0';
+  $('startScreen').classList.add('hidden');$('endScreen').classList.add('hidden');
+  nextCard();
+}
+
+function nextCard(){
+  if(cardEl){cardEl.remove();cardEl=null;}
+  updateBar();
+  if(!queue.length){finish();return;}
+  current=queue.shift();locked=false;dx=dy=0;
+  $('question').textContent=QUESTIONS[current.t];
+  const el=document.createElement('div');
+  el.className='card pop';
+  let inner=`<span class="kind">${KIND[current.t]}${current.retry?' · jeszcze raz':''}</span>`;
+  if(current.t==='word')inner+=`<div class="word">${current.v}</div>`;
+  else if(current.t==='desc')inner+=`<div class="desc">${current.v}</div>`;
+  else inner+=PICS[current.v]+`<div class="cap">${current.cap}</div>`;
+  el.innerHTML=inner;
+  el.addEventListener('animationend',()=>el.classList.remove('pop','shake'));
+  stage.appendChild(el);cardEl=el;
+  makeDraggable(el);
+}
+
+function updateBar(){
+  const left=queue.length+(current&&cardEl?1:0);
+  $('bar').style.width=(done/(done+left||1)*100)+'%';
+}
+
+function binAt(x,y){return bins.find(b=>{const r=b.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;});}
+function clearHover(){bins.forEach(b=>b.classList.remove('hover'));}
+
+function makeDraggable(el){
+  let sx=0,sy=0,drag=false;
+  el.addEventListener('pointerdown',e=>{
+    if(locked)return;
+    drag=true;sx=e.clientX;sy=e.clientY;
+    el.setPointerCapture(e.pointerId);el.classList.add('dragging');el.style.transition='none';
+  });
+  el.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    dx=e.clientX-sx;dy=e.clientY-sy;
+    el.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/25}deg)`;
+    clearHover();const b=binAt(e.clientX,e.clientY);if(b)b.classList.add('hover');
+  });
+  const end=e=>{
+    if(!drag)return;drag=false;el.classList.remove('dragging');clearHover();
+    const b=binAt(e.clientX,e.clientY);
+    if(b)answer(b.dataset.state);else snapBack();
+  };
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+}
+
+function snapBack(){
+  if(!cardEl)return;
+  cardEl.style.transition='transform .25s';cardEl.style.transform='';dx=dy=0;
+}
+
+function flyTo(state,cb){
+  const bin=bins.find(b=>b.dataset.state===state);
+  const r=cardEl.getBoundingClientRect(),br=bin.getBoundingClientRect();
+  const tx=dx+(br.left+br.width/2)-(r.left+r.width/2),ty=dy+(br.top+br.height/2)-(r.top+r.height/2);
+  cardEl.style.transition='transform .45s ease-in, opacity .45s';
+  cardEl.style.transform=`translate(${tx}px,${ty}px) scale(.15)`;cardEl.style.opacity='0';
+  setTimeout(()=>{
+    const c=bin.querySelector('.count');c.textContent=+c.textContent+1;
+    bin.classList.remove('bump');void bin.offsetWidth;bin.classList.add('bump');
+    done++;cb&&cb();
+  },450);
+}
+
+function toast(txt){
+  const t=$('toast');t.textContent=txt;t.classList.add('show');
+  clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),700);
+}
+
+function answer(state){
+  if(locked||!cardEl)return;
+  locked=true;
+  if(state===current.a){
+    sndGood();
+    if(!current.retry){firstTry++;$('score').textContent='⭐ '+firstTry;}
+    toast(PRAISE[Math.floor(Math.random()*PRAISE.length)]);
+    flyTo(state,()=>setTimeout(nextCard,120));
+  }else{
+    sndBad();
+    snapBack();
+    setTimeout(()=>{if(cardEl){cardEl.classList.remove('shake');void cardEl.offsetWidth;cardEl.classList.add('shake');}},260);
+    const label=current.t==='word'?`„${current.v}”`:current.t==='pic'?`„${current.cap}”`:'Ten opis';
+    const verb=current.t==='desc'?'pasuje do:':'to:';
+    const msg=`<div>Prawie! ${label} ${verb} <b class="ans">${STATES[current.a].name}</b></div><div style="margin-top:6px">${current.why||STATES[current.a].rule}</div>`;
+    bins.find(b=>b.dataset.state===current.a).classList.add('hint');
+    setTimeout(()=>openScheme('mistake',msg,current.a),550);
+  }
+}
+
+/* ---------- Ściąga (schemat) ---------- */
+let schemeMode='info';
+function openScheme(mode,msg,state){
+  schemeMode=mode;
+  $('schemeMsg').innerHTML=msg||'';
+  const cols=$('scCols');
+  cols.classList.toggle('focus',!!state);
+  cols.querySelectorAll('.sc-col').forEach(c=>c.classList.toggle('active',c.dataset.state===state));
+  $('schemeBtn').textContent=mode==='mistake'?'Rozumiem 👍':'Zamknij ✖';
+  $('schemeModal').classList.remove('hidden');
+  $('schemeModal').querySelector('.modal-box').scrollTop=0;
+}
+$('infoBtn').addEventListener('click',()=>{if(schemeMode==='mistake'&&!$('schemeModal').classList.contains('hidden'))return;openScheme('info');});
+$('schemeBtn').addEventListener('click',()=>{
+  $('schemeModal').classList.add('hidden');
+  if(schemeMode!=='mistake')return;
+  schemeMode='info';
+  bins.forEach(b=>b.classList.remove('hint'));
+  const again={...current,retry:true};
+  const pos=Math.min(queue.length,2+Math.floor(Math.random()*3));
+  queue.splice(pos,0,again);
+  flyTo(current.a,()=>setTimeout(nextCard,120));
+});
+
+bins.forEach(b=>b.addEventListener('click',()=>answer(b.dataset.state)));
+
+function finish(){
+  sndWin();
+  current=null;
+  const ratio=firstTry/total;
+  const n=ratio>=.9?3:ratio>=.7?2:1;
+  $('stars').innerHTML=[1,2,3].map(i=>`<span class="${i<=n?'':'off'}">⭐</span>`).join('');
+  $('endTitle').textContent=n===3?'Brawo, mistrzu materii!':n===2?'Bardzo dobrze!':'Dobra robota!';
+  $('endText').innerHTML=`Za pierwszym razem dobrze: <b>${firstTry} z ${total}</b>.`+(n<3?'<br>Spróbuj jeszcze raz, żeby zdobyć 3 gwiazdki!':'');
+  $('question').textContent='';
+  $('endScreen').classList.remove('hidden');
+}
+
+$('startBtn').addEventListener('click',startGame);
+$('againBtn').addEventListener('click',startGame);
+$('soundBtn').addEventListener('click',()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊':'🔇';});
+</script>
+</body>
+</html>
