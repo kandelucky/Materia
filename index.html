@@ -293,8 +293,15 @@ header h1{font-size:clamp(18px,3.4vw,28px);margin:0;color:#2e7d32}
 .xlist li.ok{background:#e3f6e5}.xlist li.no{background:#fdecea}
 .xlist .key{font-size:15px;margin-top:3px;color:#46566e}
 /* druk */
-.ptools{display:flex;gap:10px;justify-content:center;margin-bottom:14px}
+.ptools{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-bottom:14px}
 .ptools .btn{margin:0}
+.pset{font-weight:bold;display:flex;align-items:center;gap:6px;background:#fff;border-radius:12px;padding:6px 10px}
+.pset input,.pset select{font:inherit;font-size:16px;padding:4px 6px;border:2px solid #b8c6d4;border-radius:8px}
+.pset input{width:70px}
+.vnum{float:right;font-size:15px;color:#24324a;border:2px solid #24324a;border-radius:8px;padding:2px 10px}
+.sheet+.sheet{break-before:page;margin-top:28px;padding-top:18px;border-top:3px dashed #b8c6d4}
+.pkv{break-inside:avoid;margin-bottom:12px}
+.pkv h3{margin:0 0 4px;font-size:16px}
 .paper{background:#fff;border-radius:6px;padding:22px 26px;box-shadow:0 6px 24px #0002;font-size:15px;line-height:1.35}
 .paper h1{font-size:22px;margin:0 0 6px;color:#2e7d32}
 .paper .who{margin:10px 0;font-size:15px}
@@ -330,6 +337,7 @@ header h1{font-size:clamp(18px,3.4vw,28px);margin:0;color:#2e7d32}
   header,.ptools{display:none!important}
   .xmain{max-width:none;padding:0}
   .paper{box-shadow:none;padding:0;border-radius:0}
+  .sheet+.sheet{margin-top:0;padding-top:0;border-top:none}
 }
 </style>
 </head>
@@ -421,6 +429,9 @@ header h1{font-size:clamp(18px,3.4vw,28px);margin:0;color:#2e7d32}
     <section class="hidden" id="xPrint">
       <div class="ptools">
         <button class="btn" onclick="window.print()">🖨️ Drukuj</button>
+        <button class="btn sec" id="pNew">🎲 Nowy wariant</button>
+        <label class="pset">Wariant nr <input type="number" id="pFrom" min="1" max="999"></label>
+        <label class="pset">Ile arkuszy <select id="pCount"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
         <a class="btn sec" href="#">← Wróć</a>
       </div>
       <div class="paper" id="paper"></div>
@@ -1321,10 +1332,10 @@ const cloud=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d=
 const tree=(x,y)=>`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-14}" stroke="#6d4c41" stroke-width="2"/><path d="M${x-10} ${y-13}a6 6 0 0 1 2-10a7 7 0 0 1 12-3a6 6 0 0 1 6 8a5 5 0 0 1-2 5z" fill="#c8e6c9" stroke="#558b2f" stroke-width="1.5"/>`;
 const pine=(x,y)=>`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-6}" stroke="#6d4c41" stroke-width="2"/><polygon points="${x},${y-32} ${x-8},${y-18} ${x-4},${y-18} ${x-11},${y-6} ${x+11},${y-6} ${x+4},${y-18} ${x+8},${y-18}" fill="#c8e6c9" stroke="#2e7d32" stroke-width="1.5"/>`;
 const INTRO={
-  models:()=>`<svg viewBox="0 0 330 120" width="330">${[1,2,3].map((t,i)=>`<g transform="translate(${10+i*110} 0)">${model(t).replace('<svg viewBox="0 0 100 100">','<svg width="90" height="90" viewBox="0 0 100 100">')}<g transform="translate(45 106)">${num(0,0,t)}</g></g>`).join('')}</svg>`,
-  thermo:()=>{
+  models:(perm=[1,2,3])=>`<svg viewBox="0 0 330 120" width="330">${perm.map((t,i)=>`<g transform="translate(${10+i*110} 0)">${model(t).replace('<svg viewBox="0 0 100 100">','<svg width="90" height="90" viewBox="0 0 100 100">')}<g transform="translate(45 106)">${num(0,0,i+1)}</g></g>`).join('')}</svg>`,
+  thermo:(temp=0)=>{
     const y=t=>30+(40-t)*2.6;
-    let s=`<svg viewBox="0 0 130 240" width="120"><rect x="14" y="8" width="102" height="228" rx="24" fill="#f5f7fa" stroke="#b0bec5" stroke-width="2"/><text x="92" y="30" font-size="14" font-weight="bold" fill="#455a64">°C</text><rect x="59" y="22" width="12" height="180" rx="6" fill="#fff" stroke="#90a4ae" stroke-width="1.5"/><circle class="tcol" cx="65" cy="212" r="13" fill="#e53935"/><rect class="tcol" x="61" y="${y(0)}" width="8" height="${210-y(0)}" fill="#e53935"/>`;
+    let s=`<svg viewBox="0 0 130 240" width="120"><rect x="14" y="8" width="102" height="228" rx="24" fill="#f5f7fa" stroke="#b0bec5" stroke-width="2"/><text x="92" y="30" font-size="14" font-weight="bold" fill="#455a64">°C</text><rect x="59" y="22" width="12" height="180" rx="6" fill="#fff" stroke="#90a4ae" stroke-width="1.5"/><circle class="tcol" cx="65" cy="212" r="13" fill="#e53935"/><rect class="tcol" x="61" y="${y(temp)}" width="8" height="${210-y(temp)}" fill="#e53935"/>`;
     for(let t=-20;t<=40;t+=2){const yy=y(t),big=t%10===0;s+=`<line x1="${big?44:50}" x2="58" y1="${yy}" y2="${yy}" stroke="#455a64" stroke-width="${big?1.8:1}"/>`;if(big)s+=`<text x="41" y="${yy+4}" text-anchor="end" font-size="15" font-weight="bold" fill="${t<0?'#1e63c8':'#c62828'}">${t<0?'−'+(-t):t}</text>`}
     return s+'</svg>';
   },
@@ -1345,15 +1356,17 @@ ${cloud(72,24,1.25)}${cloud(146,44,1.25)}${cloud(318,104,.9)}
 <path d="M300 188Q308 150 316 124" stroke="#1e63c8" stroke-width="2.5" fill="none" marker-end="url(#arC)"/>
 <path d="M60 112Q110 176 258 200" stroke="#1e63c8" stroke-width="2.5" fill="none" marker-end="url(#arC)"/>
 ${num(334,152,1)}${num(344,98,2)}${num(136,166,3)}</svg>`,
-  scheme:()=>{
+  scheme:(flip)=>{
     const box=(x,a,b,bold)=>`<rect x="${x}" y="40" width="84" height="50" rx="8" fill="${bold?'#fff8d6':'#fff'}" stroke="#2f8fdc" stroke-width="2"/>`+(b?`<text x="${x+42}" y="61" text-anchor="middle" font-size="12">${a}</text><text x="${x+42}" y="77" text-anchor="middle" font-size="12">${b}</text>`:`<text x="${x+42}" y="72" text-anchor="middle" font-size="22" font-weight="bold" fill="#1e63c8">${a}</text>`);
     const arc=(x1,x2,up)=>`<path d="M${x1} ${up?44:86}Q${(x1+x2)/2} ${up?14:116} ${x2} ${up?44:86}" stroke="#2f8fdc" stroke-width="2" fill="none" marker-end="url(#arS)"/>`;
     return `<svg viewBox="0 0 350 130" width="380"><defs><marker id="arS" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2f8fdc"/></marker></defs>
 ${box(4,'stan gazowy –','para wodna')}${box(133,'A','',1)}${box(262,'stan stały –','lód')}
 ${arc(84,137,1)}${arc(137,84,0)}${arc(213,266,1)}${arc(266,213,0)}
-<text x="110" y="16" text-anchor="middle" font-size="12" font-weight="bold">skraplanie</text>
+${flip?`<text x="110" y="126" text-anchor="middle" font-size="12" font-weight="bold">parowanie</text>
+<text x="240" y="126" text-anchor="middle" font-size="12" font-weight="bold">topnienie</text>
+${num(110,16,'B')}${num(240,16,'C')}`:`<text x="110" y="16" text-anchor="middle" font-size="12" font-weight="bold">skraplanie</text>
 <text x="240" y="16" text-anchor="middle" font-size="12" font-weight="bold">krzepnięcie</text>
-${num(110,118,'B')}${num(240,118,'C')}</svg>`;
+${num(110,118,'B')}${num(240,118,'C')}`}</svg>`;
   }
 };
 const T=[
@@ -1454,18 +1467,110 @@ function examEnd(){
 }
 $('xStartBtn').onclick=examStart;$('xCheck').onclick=examCheck;$('xNext').onclick=examNext;$('xAgain').onclick=examStart;
 
-function renderPrint(){
-  $('paper').innerHTML=`<h1>Sprawdź wiedzę i umiejętności – Materia</h1>
+/* ---------- Generator wariantów do druku ---------- */
+// ten sam numer wariantu = zawsze ten sam arkusz
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const G_STATE=[ // [obrazek, podpis] dla stanu: 0 stały, 1 ciekły, 2 gazowy
+  [['fork','widelec'],['blocks','klocki'],['ice','kostka lodu'],['bell','dzwonek z metalu'],['wood','drewniany klocek'],['stone','kamień'],['nail','gwóźdź'],['eraser','gumka'],['chalk','kreda']],
+  [['bottle','woda mineralna'],['milk','mleko'],['juice','sok'],['oil','olej'],['water','woda w szklance'],['drop','kropla wody']],
+  [['ball','powietrze w piłce'],['kettle','para wodna'],['balloonG','powietrze w balonie'],['balloonB','hel w balonie'],['burner','gaz ziemny']]
+];
+const G_PROP=[ // kruche, sprężyste, twarde, plastyczne
+  [['cookies','ciastka'],['chalk','kreda'],['brick','cegła']],
+  [['band','guma do ćwiczeń'],['spring','sprężyna'],['eraser','gumka do ścierania']],
+  [['fence','stalowe ogrodzenie'],['diamond','diament'],['nail','gwóźdź'],['stone','kamień']],
+  [['dough','ciasto'],['plasticine','plastelina']]
+];
+const G_WHY=[ // dokończenie zdania o drobinach; ok = indeks w G_WHY_O
+  ['Woda jest nieściśliwa, ponieważ drobiny cieczy…',0],
+  ['Sok przyjmuje kształt szklanki, ponieważ drobiny cieczy…',0],
+  ['Powietrze w zatkanej strzykawce można ścisnąć, ponieważ drobiny gazu…',1],
+  ['Zapach perfum rozchodzi się po całym pokoju, ponieważ drobiny gazu…',1],
+  ['Kamień ma określony kształt, ponieważ jego drobiny…',2],
+  ['Kostka lodu nie zmienia kształtu, ponieważ drobiny lodu…',2]
+];
+const G_WHY_O=['są blisko siebie i są w ciągłym ruchu.','są daleko od siebie i są w ciągłym ruchu.',
+  'są blisko siebie i nie mogą się swobodnie przemieszczać.','są daleko od siebie i nie mogą się swobodnie przemieszczać.'];
+const G_SCENE=[ // pierwsza odpowiedź = poprawna
+  ['W drodze do szkoły Ola zauważyła na asfalcie kałużę. Kiedy po południu wracała do domu, kałuży już nie było. Co się stało?',
+    ['Woda w kałuży wyparowała.','Woda w kałuży zamarzła.','Woda w kałuży wsiąkła w asfalt.','Woda w kałuży zamieniła się w asfalt.']],
+  ['Tomek powiesił mokry ręcznik na balkonie. Po kilku godzinach ręcznik był suchy. Co się stało z wodą?',
+    ['Woda wyparowała.','Woda zamarzła.','Woda się skropliła.','Woda zamieniła się w ręcznik.']],
+  ['Ania wyjęła z lodówki zimną butelkę soku. Po chwili butelka z zewnątrz była mokra. Skąd wzięły się krople?',
+    ['Para wodna z powietrza skropliła się na zimnej butelce.','Sok przeciekł przez ściankę butelki.','Butelka zaczęła się topić.','Sok wyparował przez zakrętkę.']],
+  ['Zimą Kuba zostawił na balkonie miskę z wodą. Rano w misce był lód. Co się stało?',
+    ['Woda zamarzła.','Woda wyparowała.','Woda się skropliła.','Woda się stopiła.']],
+  ['Mama zostawiła na stole talerz z kostkami lodu. Po godzinie na talerzu była tylko woda. Co się stało?',
+    ['Lód się stopił.','Lód zamarzł.','Lód się skroplił.','Lód zamienił się w talerz.']],
+  ['Po gorącej kąpieli lustro w łazience zaparowało. Co się stało?',
+    ['Para wodna skropliła się na zimnym lustrze.','Lustro zaczęło się topić.','Woda z lustra wyparowała.','Para wodna zamarzła na lustrze.']]
+];
+const G_TEMP=[-16,-12,-10,-8,-6,-4,4,6,8,10,12,14,16,18,20,22,24];
+const G_WATER=[['Mętna',1],['Przejrzysta',0],['Bezbarwna',0],['Bez zapachu',0],['Lekko zielonkawa',1],['Może mieć zapach',1]];
+
+function genExam(v){
+  const R=rng(v*7919+13);
+  const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const one=a=>a[Math.floor(R()*a.length)];
+  const used=new Set();
+  const take=(pool,n)=>{const r=sh(pool.filter(([p])=>!used.has(p))).slice(0,n);r.forEach(([p])=>used.add(p));return r;};
+  const rows=(opts,list)=>{const o=sh(opts);return {k:'rows',opts:o,rows:list.map(([l,ans])=>({l,ok:o.indexOf(ans)}))};};
+  const choice=(t,opts,ok)=>{const o=sh(opts);return {k:'choice',t,opts:o,ok:o.indexOf(opts[ok])};};
+  // 3. właściwości (najpierw – najmniejsze pule)
+  const prop=sh(G_PROP.map((pool,pi)=>[...take(pool,1)[0],pi]));
+  // 2. modele drobinowe
+  const perm=sh([1,2,3]);
+  const mod=sh([0,1,2].map(s=>[...take(G_STATE[s],1)[0],s]));
+  // 1. stany skupienia
+  const st=sh([0,1,2].flatMap(s=>take(G_STATE[s],2).map(x=>[...x,s])));
+  const temp=one(G_TEMP);
+  const why=one(G_WHY),scene=one(G_SCENE);
+  const flip=R()<.5;
+  const water=sh(G_WATER).map(([l,a],i)=>[LET[i]+'. '+l,a]);
+  const WT=['woda pitna','woda z akwarium'];
+  return [
+    {d:1,q:'Wskaż, które przykłady materii są w stanie stałym, które w ciekłym, a które w gazowym.',parts:[{k:'rows',opts:['stały','ciekły','gazowy'],rows:st.map(([pic,l,s])=>({pic,l,ok:s}))}]},
+    {d:2,q:'Dopasuj do przykładów materii (A, B, C) właściwe modele drobinowe (1, 2, 3).',intro:'models',ia:perm,parts:[{k:'rows',opts:['1','2','3'],rows:mod.map(([pic,l,s],i)=>({pic,l:'ABC'[i]+'. '+l,ok:perm.indexOf(s+1)}))}]},
+    {d:1,q:'Wskaż ciało stałe: kruche, sprężyste, twarde i plastyczne.',parts:[{k:'rows',opts:['kruche','sprężyste','twarde','plastyczne'],rows:prop.map(([pic,l,pi])=>({pic,l,ok:pi}))}]},
+    {d:1,q:'Wskaż poprawne dokończenie zdania.',parts:[choice(why[0],G_WHY_O,why[1])]},
+    {d:2,q:'Na rysunku jest termometr zaokienny.',intro:'thermo',ia:temp,parts:[
+      {k:'num',lbl:'a)',t:'Odczytaj temperaturę.',ok:temp,unit:'°C'},
+      {lbl:'b)',...choice('W jakim stanie będzie woda, gdy na kilka godzin wystawimy ją na zewnątrz?',
+        ['Tylko w stanie ciekłym.','Tylko w stanie gazowym.','Tylko w stanie stałym (lód).','W stanie stałym i gazowym.'],temp<0?2:0)}]},
+    {d:2,q:scene[0],parts:[choice('',scene[1],0)]},
+    {d:2,q:'Radek narysował obieg wody w przyrodzie. Które etapy oznaczył numerami 1, 2 i 3?',intro:'cycle',parts:[
+      rows(['parowanie','skraplanie','spływ do mórz i oceanów',one(['krzepnięcie','topnienie'])],[['1','parowanie'],['2','skraplanie'],['3','spływ do mórz i oceanów']])]},
+    {d:2,q:'Przyporządkuj właściwości do rodzaju wody.',key:WT.map((w,wi)=>w+': '+water.filter(x=>x[1]===wi).map(x=>x[0][0]).join(', ')).join(' · '),
+      parts:[{k:'rows',opts:WT,rows:water.map(([l,ok])=>({l,ok}))}]},
+    {d:2,q:'Krzyś narysował schemat zmian stanów skupienia wody. Uzupełnij, co oznaczają litery A, B i C.',intro:'scheme',ia:flip,parts:[
+      rows(['stan ciekły – woda','parowanie','topnienie','skraplanie','krzepnięcie'],[['A','stan ciekły – woda'],['B',flip?'skraplanie':'parowanie'],['C',flip?'krzepnięcie':'topnienie']])]}
+  ];
+}
+
+let pFrom=1,pCount=1;
+function sheetHTML(tasks,v){
+  const sum=tasks.reduce((s,t)=>s+t.d,0);
+  return `<div class="sheet"><h1>Sprawdź wiedzę i umiejętności – Materia <span class="vnum">Wariant ${v}</span></h1>
 <div class="who">Imię i nazwisko: ____________________________ &nbsp; Klasa: ______ &nbsp; Data: ____________</div>
-<p class="prules">Za każde poprawnie rozwiązane zadanie otrzymasz gwiazdki ★. Liczy się tylko całe poprawnie rozwiązane zadanie. Zaznacz ☐ właściwe odpowiedzi.</p>`+
-  T.map((t,i)=>`<section class="ptask"><h3>${i+1}. ${t.q} <em>${'★'.repeat(t.d)}</em></h3>${t.intro?`<div class="pintro i-${t.intro}">${INTRO[t.intro]()}</div>`:''}${t.parts.map(p=>{
+<p class="prules">Za każde poprawnie rozwiązane zadanie otrzymasz gwiazdki ★ (razem ${sum} ★). Liczy się tylko całe poprawnie rozwiązane zadanie. Zaznacz ☐ właściwe odpowiedzi.</p>`+
+  tasks.map((t,i)=>`<section class="ptask"><h3>${i+1}. ${t.q} <em>${'★'.repeat(t.d)}</em></h3>${t.intro?`<div class="pintro i-${t.intro}">${INTRO[t.intro](t.ia)}</div>`:''}${t.parts.map(p=>{
     let h=p.t?`<div class="ppt">${lbl(p)}</div>`:'';
     if(p.k==='rows')h+=`<div class="prows">${p.rows.map(r=>`<div class="prow">${r.pic?`<div class="ppic">${PICS[r.pic]}</div>`:''}<div><b>${r.l}</b><div class="pboxes">${p.opts.map(o=>`<span>☐ ${o}</span>`).join('')}</div></div></div>`).join('')}</div>`;
     else if(p.k==='choice')h+=`<div class="pchoice">${p.opts.map((o,oi)=>`<div>☐ <b>${LET[oi]}.</b> ${o}</div>`).join('')}</div>`;
     else h+=`<div class="pnum">Temperatura: ____________ ${p.unit}</div>`;
-    return h;}).join('')}</section>`).join('')+
-  `<section class="pkey"><h2>Odpowiedzi</h2><ol>${T.map(t=>`<li>${key(t)} <em>(${'★'.repeat(t.d)})</em></li>`).join('')}</ol><p><b>Razem: ${MAX} ★</b></p></section>`;
+    return h;}).join('')}</section>`).join('')+'</div>';
 }
+function renderPrint(){
+  const vs=Array.from({length:pCount},(_,i)=>pFrom+i),all=vs.map(v=>[v,genExam(v)]);
+  $('pFrom').value=pFrom;$('pCount').value=pCount;
+  $('paper').innerHTML=all.map(([v,t])=>sheetHTML(t,v)).join('')+
+  `<section class="pkey"><h2>Odpowiedzi</h2>${all.map(([v,tasks])=>`<div class="pkv"><h3>Wariant ${v}</h3><ol>${tasks.map(t=>`<li>${key(t)} <em>(${'★'.repeat(t.d)})</em></li>`).join('')}</ol><p><b>Razem: ${tasks.reduce((s,t)=>s+t.d,0)} ★</b></p></div>`).join('')}</section>`;
+}
+const newVariant=()=>1+Math.floor(Math.random()*999);
+function setVariant(v){v=Math.max(1,Math.min(999,Math.round(+v)||1));if(location.hash==='#druk='+v){pFrom=v;renderPrint();}else location.hash='druk='+v;}
+$('pNew').onclick=()=>setVariant(newVariant());
+$('pFrom').onchange=e=>setVariant(e.target.value);
+$('pCount').onchange=e=>{pCount=+e.target.value;renderPrint();};
 
 /* =====================================================================
    MAPA WYPRAWY
@@ -1505,11 +1610,14 @@ function show(id){
   window.scrollTo(0,0);
 }
 function showMap(){run++;renderMap();show('map');}
-function goMap(){if(location.hash==='#druk')location.hash='';else showMap();}
+function goMap(){if(location.hash.startsWith('#druk'))location.hash='';else showMap();}
 document.querySelectorAll('.homeBtn').forEach(b=>b.onclick=goMap);
 function route(){
   if(location.hash==='#wszystko')ALL=true;
-  if(location.hash==='#druk'){openExam();renderPrint();xShow('xPrint');}
+  if(location.hash.startsWith('#druk')){
+    const v=+location.hash.split('=')[1];
+    if(!(v>=1&&v<=999)){history.replaceState(null,'','#druk='+newVariant());return route();}
+    pFrom=v;openExam();renderPrint();xShow('xPrint');}
   else showMap();
 }
 window.addEventListener('hashchange',route);
