@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Zmiany stanów skupienia wody</title>
+<style>
+:root{--solid:#d9692f;--liquid:#2f8fdc;--gas:#3f9e63;--ink:#24324a;
+  --par:#3f9e63;--skr:#2f8fdc;--krz:#d9692f;--top:#8e5bd6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;background:linear-gradient(#e6f4ff,#f1f8ea);color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;user-select:none;-webkit-user-select:none;overflow:hidden;height:100dvh}
+header{width:100%;max-width:920px;display:flex;align-items:center;justify-content:space-between;padding:10px 16px 6px}
+h1{font-size:clamp(18px,3.4vw,28px);margin:0;color:#2e7d32}
+.top-right{display:flex;gap:10px;align-items:center;font-size:20px;font-weight:bold}
+.iconbtn{border:none;background:#fff;border-radius:12px;padding:6px 10px;font-size:20px;cursor:pointer;box-shadow:0 2px 0 #0002;text-decoration:none}
+.progress{width:min(920px,94%);height:12px;background:#dbe6d3;border-radius:8px;overflow:hidden;flex-shrink:0}
+.progress>div{height:100%;width:0;background:#66bb6a;transition:width .4s}
+main{flex:1;width:100%;max-width:920px;display:flex;flex-direction:column;align-items:center;padding:8px 12px 16px;min-height:0}
+.def{width:min(640px,100%);background:#fffdf3;border:3px solid #ffd54f;border-radius:18px;padding:8px 14px;margin:6px 0 2px;
+  text-align:center;font-size:clamp(14px,2.3vw,18px);line-height:1.4;flex-shrink:0}
+.more{display:inline-block;margin-left:6px;color:#1e63c8;font-weight:bold;text-decoration:underline;cursor:pointer}
+.part{font-size:13px;letter-spacing:1px;color:#8a97a8;font-weight:bold;margin-top:6px}
+.question{font-size:clamp(16px,2.6vw,22px);margin:2px 0 4px;text-align:center;font-weight:bold;color:#46566e}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:0;position:relative}
+.card{width:min(460px,92vw);max-height:100%;overflow:auto;background:#fff;border-radius:22px;box-shadow:0 6px 0 #0001,0 10px 24px #0002;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px 16px;text-align:center;position:relative}
+.card .emo{font-size:clamp(48px,10vw,72px);line-height:1}
+.card .txt{font-size:clamp(18px,3vw,24px);line-height:1.3;font-weight:bold}
+.card .sent{font-size:clamp(18px,3vw,23px);line-height:1.35}
+.card .big{font-size:clamp(24px,5vw,36px);font-weight:bold}
+.pop{animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-14px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(6px)}}
+.answers{display:grid;gap:10px;width:100%;flex-shrink:0;margin-top:10px}
+.answers.four{grid-template-columns:repeat(4,1fr)}
+.answers.list{grid-template-columns:1fr 1fr}
+@media (max-width:600px){.answers.four,.answers.list{grid-template-columns:1fr 1fr}}
+.ans{--c:#5b6b80;border:4px solid var(--c);color:var(--c);background:#ffffffcc;border-radius:20px;padding:8px 6px;
+  font-size:clamp(16px,2.8vw,22px);font-weight:bold;cursor:pointer;font-family:inherit;min-height:clamp(62px,11vh,100px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .15s;line-height:1.2}
+.ans:active{transform:scale(.96)}
+.ans .ico{font-size:clamp(22px,4.5vw,34px);line-height:1.1}
+.ans small{font-weight:normal;font-size:clamp(12px,2vw,15px);opacity:.85}
+.ans .ft{font-weight:normal;font-size:clamp(12px,2vw,15px);color:#46566e}
+.ans.PAR{--c:var(--par)}.ans.SKR{--c:var(--skr)}.ans.KRZ{--c:var(--krz)}.ans.TOP{--c:var(--top)}
+.ans.yes{--c:#2e7d32}.ans.no{--c:#c62828}
+.ans.opt{--c:#46566e;font-size:clamp(15px,2.6vw,20px)}
+.ans.step{--c:#1e63c8;font-size:clamp(14px,2.4vw,18px);min-height:56px;flex-direction:row;gap:8px;text-align:left;justify-content:flex-start;padding:6px 12px}
+.ans.step .ico{font-size:26px}
+.ans.good{background:#c8e6c9}
+.ans.hint{animation:pulse .8s infinite;background:#fff}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.arrow{font-size:clamp(26px,5vw,38px);font-weight:bold;display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap}
+.arrow small{display:block;font-size:13px;color:#6b7a8f;font-weight:normal}
+.slots{display:flex;flex-direction:column;gap:5px;width:100%;text-align:left}
+.slot{border:2px dashed #b8c6d4;border-radius:12px;padding:5px 10px;font-size:clamp(14px,2.4vw,17px);min-height:34px;display:flex;gap:8px;align-items:center;color:#8a97a8}
+.slot.on{border-style:solid;border-color:#66bb6a;background:#f1f8e9;color:var(--ink)}
+.slot b{color:#2e7d32;min-width:18px}
+.toast{position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:clamp(22px,4vw,32px);font-weight:bold;color:#2e7d32;
+  opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;white-space:nowrap}
+.toast.show{opacity:1}
+.toast.bad{color:#c62828}
+.modal{position:fixed;inset:0;background:#24324a99;display:flex;align-items:center;justify-content:center;z-index:90;padding:10px}
+.modal.hidden{display:none}
+.modal-box{background:#fff;border-radius:22px;max-width:820px;width:100%;max-height:96dvh;overflow:auto;padding:16px;text-align:center;box-shadow:0 12px 40px #0004}
+.msg{background:#fff8e1;border:3px solid #ffb300;border-radius:16px;padding:10px 14px;margin-bottom:12px;font-size:clamp(16px,2.6vw,21px);line-height:1.4}
+.msg:empty{display:none}
+.msg b.big{font-size:1.15em}
+.sc-top{display:inline-block;color:#2e7d32;font-weight:bold;font-size:clamp(17px,3vw,24px);margin-bottom:8px}
+/* schemat: para ⇄ woda ⇄ lód */
+.scheme{display:grid;grid-template-columns:1fr 1.25fr 1fr 1.25fr 1fr;align-items:center;gap:4px}
+.st{border:3px solid;border-radius:14px;padding:6px 2px;font-weight:bold;font-size:clamp(13px,2.3vw,18px);line-height:1.2}
+.st span{font-size:clamp(22px,4vw,30px);display:block}
+.st.G{border-color:var(--gas);color:var(--gas);background:#ebf6ee}
+.st.L{border-color:var(--liquid);color:var(--liquid);background:#eaf4fc}
+.st.S{border-color:var(--solid);color:var(--solid);background:#fdf0e8}
+.ch{display:flex;flex-direction:column;gap:4px;font-size:clamp(11px,2vw,15px);font-weight:bold}
+.ch div{border-radius:10px;padding:3px 2px;color:#fff;transition:opacity .2s}
+.ch .PAR{background:var(--par)}.ch .SKR{background:var(--skr)}.ch .KRZ{background:var(--krz)}.ch .TOP{background:var(--top)}
+.rows{margin-top:10px;display:flex;flex-direction:column;gap:6px;text-align:left}
+.rows div{background:#f3f6fa;border-radius:10px;padding:6px 10px;font-size:clamp(14px,2.3vw,17px);line-height:1.4;transition:opacity .2s}
+.focus .ch div,.focus .rows div{opacity:.35}
+.focus .ch div.active,.focus .rows div.active{opacity:1;box-shadow:0 0 0 3px #ffd54f}
+@media (max-width:600px){
+  .modal-box{padding:12px 8px}
+  .msg{padding:8px 10px;margin-bottom:8px;font-size:16px}
+  .sc-top{font-size:17px;margin-bottom:6px}
+  .rows div{font-size:14px;padding:5px 8px}
+  .focus .rows div{display:none}
+  .focus .rows div.active{display:block}
+  .btn{padding:10px 22px;margin-top:8px}
+}
+.btn{border:none;border-radius:16px;padding:12px 26px;font-size:clamp(18px,3vw,24px);font-weight:bold;cursor:pointer;color:#fff;
+  background:#43a047;box-shadow:0 5px 0 #2e7d32;margin-top:10px;font-family:inherit}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #2e7d32}
+.overlay{position:fixed;inset:0;background:#e6f4ffee;display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.overlay.hidden{display:none}
+.panel{background:#fff;border-radius:26px;padding:26px 24px;max-width:520px;width:100%;text-align:center;box-shadow:0 12px 40px #0002}
+.panel h2{margin:0 0 6px;color:#2e7d32;font-size:clamp(24px,5vw,34px)}
+.panel p{font-size:clamp(16px,2.8vw,20px);line-height:1.4;margin:10px 0}
+.panel .icons{font-size:44px;letter-spacing:10px}
+.stars{font-size:56px;letter-spacing:6px}
+.stars .off{filter:grayscale(1);opacity:.3}
+</style>
+</head>
+<body>
+<header>
+  <h1>Zmiany stanów wody</h1>
+  <div class="top-right">
+    <a class="iconbtn" href="index.html" title="Menu">🏠</a>
+    <span id="score">⭐ 0</span>
+    <button class="iconbtn" id="infoBtn" title="Ściąga">ℹ️</button>
+    <button class="iconbtn" id="soundBtn" title="Dźwięk">🔊</button>
+  </div>
+</header>
+<div class="progress"><div id="bar"></div></div>
+
+<main>
+  <div class="def">
+    <b style="color:var(--par)">Parowanie</b> 💧→♨️ · <b style="color:var(--skr)">Skraplanie</b> ♨️→💧<br>
+    <b style="color:var(--krz)">Krzepnięcie</b> 💧→🧊 · <b style="color:var(--top)">Topnienie</b> 🧊→💧
+    <a href="#" class="more" id="moreLink">Ściąga ›</a>
+  </div>
+  <div class="part" id="part"></div>
+  <div class="question" id="question"></div>
+  <div class="stage" id="stage"><div class="toast" id="toast"></div></div>
+  <div class="answers" id="answers"></div>
+</main>
+
+<div class="overlay" id="startScreen">
+  <div class="panel">
+    <h2>Zmiany stanów wody</h2>
+    <div class="icons">🧊💧♨️</div>
+    <p>Woda <b>paruje</b>, <b>skrapla się</b>,<br><b>krzepnie</b> i <b>topnieje</b>.</p>
+    <p style="font-size:15px;color:#6b7a8f">16 zadań w 4 częściach.<br>Przycisk ℹ️ pokazuje ściągę.</p>
+    <button class="btn" id="startBtn">Start ▶</button>
+  </div>
+</div>
+
+<div class="modal hidden" id="schemeModal">
+  <div class="modal-box">
+    <div class="msg" id="schemeMsg"></div>
+    <div class="sc-top">Zmiany stanów skupienia wody</div>
+    <div class="scheme">
+      <div class="st G"><span>♨️</span>para wodna</div>
+      <div class="ch"><div class="SKR" data-k="SKR">skraplanie →</div><div class="PAR" data-k="PAR">← parowanie</div></div>
+      <div class="st L"><span>💧</span>woda</div>
+      <div class="ch"><div class="KRZ" data-k="KRZ">krzepnięcie →</div><div class="TOP" data-k="TOP">← topnienie</div></div>
+      <div class="st S"><span>🧊</span>lód</div>
+    </div>
+    <div class="rows">
+      <div data-k="ZERO">🌡️ Lód <b>topnieje</b> i woda <b>krzepnie</b> w <b>0°C</b>. Póki w szklance jest lód i woda – temperatura stoi na 0°C.</div>
+      <div data-k="FAST">💨 Woda <b>paruje w każdej temperaturze</b>. Szybciej, gdy: jest <b>cieplej</b> · jest <b>ruch powietrza</b> · większa <b>powierzchnia</b>.</div>
+      <div data-k="BOIL">🫖 Woda <b>wrze</b> w <b>100°C</b>. Wtedy paruje w całym garnku.</div>
+      <div data-k="DROP">☕ Para wodna jest <b>niewidoczna</b>. Mgiełka, rosa i krople na pokrywce to <b>skroplona</b> para – skrapla się po schłodzeniu.</div>
+      <div data-k="CYCLE">🌍 Obieg wody: paruje → chmury → opady (deszcz, śnieg) → wsiąka → spływa do mórz.</div>
+    </div>
+    <button class="btn" id="schemeBtn">Rozumiem 👍</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="endScreen">
+  <div class="panel">
+    <h2 id="endTitle">Brawo!</h2>
+    <div class="stars" id="stars"></div>
+    <p id="endText"></p>
+    <button class="btn" id="againBtn">Zagraj jeszcze raz 🔄</button>
+  </div>
+</div>
+
+<script>
+/* ---------- Przemiany ---------- */
+const CH={
+  PAR:{name:'Parowanie',arr:'💧→♨️',wt:'woda → para wodna',def:'zamiana cieczy w gaz'},
+  SKR:{name:'Skraplanie',arr:'♨️→💧',wt:'para wodna → woda',def:'zamiana gazu w ciecz'},
+  KRZ:{name:'Krzepnięcie',arr:'💧→🧊',wt:'woda → lód',def:'zamiana cieczy w ciało stałe'},
+  TOP:{name:'Topnienie',arr:'🧊→💧',wt:'lód → woda',def:'zamiana ciała stałego w ciecz'},
+};
+const KEYS=['PAR','SKR','KRZ','TOP'];
+const FROMTO={PAR:['💧 ciecz','♨️ gaz'],SKR:['♨️ gaz','💧 ciecz'],KRZ:['💧 ciecz','🧊 ciało stałe'],TOP:['🧊 ciało stałe','💧 ciecz']};
+
+// Część 1: co się dzieje?
+const SCENES=[
+  {e:'👕',v:'Mokre ubrania schną na sznurku.',a:'PAR'},
+  {e:'☀️',v:'Kałuża wysycha w słoneczny dzień.',a:'PAR'},
+  {e:'💇',v:'Suszysz mokre włosy suszarką.',a:'PAR'},
+  {e:'🏖️',v:'Mokry ręcznik schnie na plaży.',a:'PAR'},
+  {e:'🌱',v:'Rano na trawie pojawia się rosa.',a:'SKR',why:'Para wodna z powietrza schładza się na zimnej trawie i zmienia w krople.'},
+  {e:'👓',v:'Zimą wchodzisz do ciepłego domu i okulary zaparowują.',a:'SKR',why:'Zimne okulary schładzają parę wodną z ciepłego powietrza – powstają krople.'},
+  {e:'🍲',v:'Na pokrywce garnka z gotującą się wodą są krople.',a:'SKR'},
+  {e:'🍾',v:'Na zimnej butelce wyjętej z lodówki pojawiają się krople.',a:'SKR',why:'To nie woda z butelki! To para wodna z powietrza, która skropliła się na zimnej butelce.'},
+  {e:'☕',v:'Nad gorącą herbatą widać mgiełkę.',a:'SKR',why:'Mgiełka to nie para wodna – to malutkie krople. Powstały ze skroplenia pary.'},
+  {e:'🏞️',v:'W mroźną noc na sadzawce powstaje cienka warstwa lodu.',a:'KRZ'},
+  {e:'🧊',v:'Woda w foremce w zamrażarce zmienia się w kostki lodu.',a:'KRZ'},
+  {e:'🌙',v:'W nocy był mróz i kałuża zamarzła.',a:'KRZ'},
+  {e:'🏠',v:'W słoneczny zimowy dzień z sopli na dachu kapią krople.',a:'TOP'},
+  {e:'⛄',v:'Wiosną bałwan robi się coraz mniejszy.',a:'TOP'},
+  {e:'🥤',v:'Kostka lodu w soku robi się coraz mniejsza.',a:'TOP'},
+  {e:'❄️',v:'Płatek śniegu spada na ciepłą dłoń i robi się kroplą.',a:'TOP'},
+];
+// Część 3a: co wyschnie szybciej?
+const FAST=[
+  {q:'Co wyschnie szybciej?',o:['🧺 Ręcznik rozwieszony na suszarce','🎒 Ręcznik zwinięty w plecaku'],a:0,why:'Rozwieszony ręcznik ma <b>większą powierzchnię</b> parowania.'},
+  {q:'Gdzie pranie wyschnie szybciej?',o:['🔥 Przy ciepłym kaloryferze','🥶 W zimnej piwnicy'],a:0,why:'Im <b>wyższa temperatura</b>, tym szybsze parowanie.'},
+  {q:'Gdzie pranie wyschnie szybciej?',o:['🪟 Przy otwartym oknie, gdy wieje','🚪 W zamkniętej łazience'],a:0,why:'<b>Ruch powietrza</b> przyspiesza parowanie.'},
+  {q:'Kiedy kałuża zniknie szybciej?',o:['☁️ W chłodny, pochmurny dzień','☀️ W gorący, słoneczny dzień'],a:1,why:'Im <b>wyższa temperatura</b>, tym szybsze parowanie.'},
+  {q:'Skąd woda wyparuje szybciej?',o:['🍾 Z wąskiej butelki bez korka','🍽️ Z płaskiego talerza'],a:1,why:'Na talerzu woda ma <b>większą powierzchnię</b> parowania.'},
+  {q:'Co wyschnie szybciej?',o:['💇 Włosy suszone suszarką','🛋️ Włosy, które schną same'],a:0,why:'Suszarka daje <b>ciepło</b> i <b>ruch powietrza</b> – parowanie przyspiesza.'},
+];
+// Część 3b: tak czy nie?
+const TN=[
+  {v:'Lód topnieje w temperaturze 0°C.',a:true,f:'ZERO'},
+  {v:'Woda krzepnie w temperaturze 0°C.',a:true,f:'ZERO'},
+  {v:'Gdy lód topi się w szklance, temperatura wody z lodem cały czas rośnie.',a:false,f:'ZERO',why:'Póki jest lód i woda, temperatura <b>się nie zmienia</b> – wynosi 0°C, aż cały lód się stopi.'},
+  {v:'Woda paruje tylko wtedy, gdy się gotuje.',a:false,f:'FAST',why:'Woda paruje <b>w każdej temperaturze</b>. Gdy się gotuje – paruje bardzo szybko.'},
+  {v:'Woda wrze w temperaturze 100°C.',a:true,f:'BOIL'},
+  {v:'Gdy woda wrze, większy płomień ugotuje obiad szybciej.',a:false,f:'BOIL',why:'Wrząca woda <b>nie zrobi się cieplejsza</b> niż 100°C. Dlatego warto zmniejszyć płomień.'},
+  {v:'Mgiełka nad gorącą herbatą to para wodna.',a:false,f:'DROP',why:'Para wodna jest niewidoczna. Mgiełka to <b>malutkie krople</b> – skroplona para.'},
+  {v:'Para wodna skrapla się, gdy zostanie schłodzona.',a:true,f:'DROP'},
+  {v:'Parowanie to zamiana gazu w ciecz.',a:false,f:'PAR',why:'Parowanie to zamiana <b>cieczy w gaz</b>. Gaz w ciecz – to skraplanie.'},
+  {v:'Topnienie to zamiana ciała stałego w ciecz.',a:true,f:'TOP'},
+];
+// Część 4: obieg wody
+const CYCLE=[
+  {e:'☀️',v:'Woda paruje z mórz, jezior, gleby i roślin.'},
+  {e:'☁️',v:'Para wodna wysoko się ochładza i skrapla – powstają chmury.'},
+  {e:'🌧️',v:'Z chmur spadają opady: deszcz lub śnieg.'},
+  {e:'🏔️',v:'Śnieg topnieje, woda wsiąka w glebę.'},
+  {e:'🌊',v:'Woda spływa do rzek, mórz i oceanów.'},
+];
+const CYQ=[
+  {e:'🌊',v:'Słońce ogrzewa wodę w morzu. Woda zmienia się w parę wodną i unosi się w górę.',a:'PAR'},
+  {e:'☁️',v:'Wysoko para wodna się ochładza i zmienia w małe krople. Tak powstają chmury.',a:'SKR'},
+  {e:'🌨️',v:'Gdy jest bardzo zimno, krople w chmurze zmieniają się w kryształki lodu.',a:'KRZ'},
+  {e:'🏔️',v:'Wiosną śnieg w górach zmienia się w wodę, która spływa do rzek.',a:'TOP'},
+];
+
+const PARTS=['Część 1 · Co się dzieje?','Część 2 · Schemat','Część 3 · Szybciej? Tak czy nie?','Część 4 · Obieg wody'];
+const PRAISE=['Brawo!','Super!','Świetnie!','Dokładnie!','Tak jest!','Ekstra!'];
+
+/* ---------- Dźwięk ---------- */
+let soundOn=true,actx=null;
+function beep(freqs,dur=.12,type='sine'){
+  if(!soundOn)return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    const t=actx.currentTime;
+    freqs.forEach((f,i)=>{
+      const o=actx.createOscillator(),g=actx.createGain();
+      o.type=type;o.frequency.value=f;
+      g.gain.setValueAtTime(.0001,t+i*dur);
+      g.gain.exponentialRampToValueAtTime(.22,t+i*dur+.02);
+      g.gain.exponentialRampToValueAtTime(.0001,t+(i+1)*dur);
+      o.connect(g).connect(actx.destination);o.start(t+i*dur);o.stop(t+(i+1)*dur+.03);
+    });
+  }catch(e){}
+}
+const sndGood=()=>beep([660,880]),sndBad=()=>beep([320,220],.16,'triangle'),sndWin=()=>beep([523,659,784,1046],.15);
+
+/* ---------- Logika ---------- */
+const $=id=>document.getElementById(id);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=(arr,n)=>shuffle([...arr]).slice(0,n);
+let queue=[],current=null,locked=false,firstTry=0,total=0,done=0;
+
+function buildRound(){
+  // 1: po jednej scenie na każdą przemianę
+  const p1=shuffle(KEYS.map(k=>pick(SCENES.filter(s=>s.a===k),1)[0])).map(s=>({k:'scene',...s}));
+  // 2: dwa „jak się nazywa?” + dwa „z czego w co?”, cztery różne przemiany
+  const ks=shuffle([...KEYS]);
+  const p2=shuffle([{k:'name',a:ks[0]},{k:'name',a:ks[1]},{k:'dir',a:ks[2]},{k:'dir',a:ks[3]}]);
+  // 3: dwa „szybciej” + dwa „tak/nie” (jedno tak, jedno nie)
+  const p3=shuffle([...pick(FAST,2).map(i=>({k:'fast',...i})),
+    {k:'tn',...pick(TN.filter(i=>i.a),1)[0]},{k:'tn',...pick(TN.filter(i=>!i.a),1)[0]}]);
+  // 4: ułóż obieg + trzy pytania o obieg
+  const p4=[{k:'order'},...pick(CYQ,3).map(i=>({k:'cyq',...i}))];
+  return [p1,p2,p3,p4].flatMap((p,n)=>p.map(i=>({...i,part:n,retry:false})));
+}
+
+function startGame(){
+  queue=buildRound();total=queue.length;firstTry=0;done=0;
+  $('score').textContent='⭐ 0';
+  $('startScreen').classList.add('hidden');$('endScreen').classList.add('hidden');
+  nextCard();
+}
+
+const chBtn=(k,withArr)=>({cls:k,val:k,html:(withArr?`<span class="ico">${CH[k].arr}</span><span class="ft">${CH[k].wt}</span>`:'')+CH[k].name});
+
+function nextCard(){
+  const old=$('stage').querySelector('.card');if(old)old.remove();
+  updateBar();
+  if(!queue.length){finish();return;}
+  current=queue.shift();locked=false;
+  const c=current;
+  $('part').textContent=PARTS[c.part];
+  const card=document.createElement('div');card.className='card pop';
+  let html='',q='',btns=[],layout='';
+  if(c.k==='scene'||c.k==='cyq'){
+    q=c.k==='scene'?'Jaka to zmiana stanu skupienia?':'Co tu się dzieje z wodą?';
+    html=`<div class="emo">${c.e}</div><div class="txt">${c.v}</div>`;
+    btns=KEYS.map(k=>chBtn(k,true));layout='four';
+  }else if(c.k==='name'){
+    q='Jak nazywa się ta zmiana?';
+    const [f,t]=FROMTO[c.a];
+    html=`<div class="arrow"><span>${f}</span><span>➜</span><span>${t}</span></div>`;
+    btns=KEYS.map(k=>chBtn(k,false));layout='four';
+  }else if(c.k==='dir'){
+    q='Z czego w co?';
+    html=`<div class="big" style="color:var(--${c.a.toLowerCase()})">${CH[c.a].name}</div>`;
+    btns=shuffle([...KEYS]).map(k=>({cls:'opt',val:k,html:`<span class="ico">${CH[k].arr}</span><small>${FROMTO[k][0].slice(3)} → ${FROMTO[k][1].slice(3)}</small>`}));layout='four';
+  }else if(c.k==='fast'){
+    q=c.q;
+    html=`<div class="emo">💨</div><div class="sent">Kiedy woda paruje szybciej?</div>`;
+    btns=c.o.map((o,i)=>({cls:'opt',val:i,html:o}));
+  }else if(c.k==='tn'){
+    q='Prawda czy nie?';
+    html=`<div class="sent">${c.v}</div>`;
+    btns=[{cls:'yes',val:true,html:'<span class="ico">👍</span>Tak'},{cls:'no',val:false,html:'<span class="ico">👎</span>Nie'}];
+  }else if(c.k==='order'){
+    q='Ułóż obieg wody po kolei.';
+    c.placed=c.placed||1;c.miss=c.miss||false;
+    html=`<div class="slots">${CYCLE.map((s,i)=>`<div class="slot ${i<c.placed?'on':''}" data-i="${i}"><b>${i+1}.</b>${i<c.placed?s.e+' '+s.v:''}</div>`).join('')}</div>`;
+    btns=shuffle(CYCLE.map((s,i)=>i).filter(i=>i>=c.placed)).map(i=>({cls:'step',val:i,html:`<span class="ico">${CYCLE[i].e}</span>${CYCLE[i].v}`}));layout='list';
+  }
+  $('question').textContent=q;
+  card.innerHTML=html;
+  $('stage').appendChild(card);
+  const box=$('answers');box.innerHTML='';box.className='answers '+layout;
+  box.style.gridTemplateColumns=layout?'':`repeat(${btns.length},1fr)`;
+  btns.forEach(b=>{
+    const el=document.createElement('button');el.className='ans '+b.cls;el.innerHTML=b.html;el._val=b.val;
+    el.addEventListener('click',()=>c.k==='order'?orderTap(b.val,el):answer(b.val,el));
+    box.appendChild(el);
+  });
+}
+
+function updateBar(){$('bar').style.width=(done/total*100)+'%';}
+
+function toast(txt,bad){
+  const t=$('toast');t.textContent=txt;t.classList.toggle('bad',!!bad);t.classList.add('show');
+  clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),900);
+}
+
+/* obieg wody: klikaj kroki po kolei */
+function orderTap(i,el){
+  const c=current;
+  if(i===c.placed){
+    sndGood();
+    const slot=$('stage').querySelector(`.slot[data-i="${i}"]`);
+    slot.classList.add('on');slot.innerHTML=`<b>${i+1}.</b>${CYCLE[i].e} ${CYCLE[i].v}`;
+    el.remove();c.placed++;
+    if(c.placed===CYCLE.length){
+      done++;
+      if(!c.miss){firstTry++;$('score').textContent='⭐ '+firstTry;toast('Brawo! Bez błędu!');}
+      else toast('Gotowe!');
+      setTimeout(nextCard,1100);
+    }
+  }else{
+    sndBad();c.miss=true;
+    el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
+    toast('Co jest wcześniej?',true);
+  }
+}
+
+function explain(c){
+  if(c.k==='scene'||c.k==='cyq'){
+    const h=CH[c.a];
+    return {k:c.a,msg:`<div>To <b class="big">${h.name.toLowerCase()}</b> ${h.arr} – ${h.def}.</div>`+(c.why?`<div style="margin-top:6px">${c.why}</div>`:'')};
+  }
+  if(c.k==='name'||c.k==='dir'){
+    const h=CH[c.a];
+    return {k:c.a,msg:`<div><b class="big">${h.name}</b> to ${h.def}: ${FROMTO[c.a][0]} ➜ ${FROMTO[c.a][1]}.</div>`};
+  }
+  if(c.k==='fast')return {k:'FAST',msg:`<div>Szybciej: <b class="big">${c.o[c.a]}</b></div><div style="margin-top:6px">${c.why}</div>`};
+  return {k:c.f,msg:`<div>Prawidłowa odpowiedź: <b class="big">${c.a?'Tak':'Nie'}</b>.</div>`+(c.why?`<div style="margin-top:6px">${c.why}</div>`:'')};
+}
+
+function answer(val,el){
+  if(locked)return;
+  locked=true;
+  const c=current;
+  const card=$('stage').querySelector('.card');
+  if(val===c.a){
+    sndGood();el.classList.add('good');
+    if(!c.retry){firstTry++;$('score').textContent='⭐ '+firstTry;}
+    done++;
+    toast(PRAISE[Math.floor(Math.random()*PRAISE.length)]);
+    setTimeout(nextCard,650);
+  }else{
+    sndBad();
+    card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');
+    [...$('answers').children].forEach(b=>b.classList.toggle('hint',b._val===c.a));
+    const e=explain(c);
+    setTimeout(()=>openScheme('mistake',e.msg,e.k),550);
+  }
+}
+
+/* ---------- Ściąga ---------- */
+let schemeMode='info';
+function openScheme(mode,msg,k){
+  schemeMode=mode;
+  $('schemeMsg').innerHTML=msg||'';
+  const box=$('schemeModal').querySelector('.modal-box');
+  box.classList.toggle('focus',!!k);
+  box.querySelectorAll('[data-k]').forEach(el=>el.classList.toggle('active',el.dataset.k===k));
+  $('schemeBtn').textContent=mode==='mistake'?'Rozumiem 👍':'Zamknij ✖';
+  $('schemeModal').classList.remove('hidden');
+  box.scrollTop=0;
+}
+const openInfo=e=>{if(e)e.preventDefault();if(schemeMode==='mistake'&&!$('schemeModal').classList.contains('hidden'))return;openScheme('info');};
+$('infoBtn').addEventListener('click',openInfo);
+$('moreLink').addEventListener('click',openInfo);
+$('schemeBtn').addEventListener('click',()=>{
+  $('schemeModal').classList.add('hidden');
+  if(schemeMode!=='mistake')return;
+  schemeMode='info';
+  const again={...current,retry:true};
+  queue.splice(Math.min(queue.length,2+Math.floor(Math.random()*2)),0,again);
+  nextCard();
+});
+
+function finish(){
+  sndWin();
+  current=null;
+  const ratio=firstTry/total;
+  const n=ratio>=.9?3:ratio>=.7?2:1;
+  $('stars').innerHTML=[1,2,3].map(i=>`<span class="${i<=n?'':'off'}">⭐</span>`).join('');
+  $('endTitle').textContent=n===3?'Brawo, mistrzu przemian!':n===2?'Bardzo dobrze!':'Dobra robota!';
+  $('endText').innerHTML=`Za pierwszym razem dobrze: <b>${firstTry} z ${total}</b>.`+(n<3?'<br>Spróbuj jeszcze raz, żeby zdobyć 3 gwiazdki!':'');
+  $('question').textContent='';$('part').textContent='';
+  $('endScreen').classList.remove('hidden');
+}
+
+$('startBtn').addEventListener('click',startGame);
+$('againBtn').addEventListener('click',startGame);
+$('soundBtn').addEventListener('click',()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊':'🔇';});
+</script>
+</body>
+</html>

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprawdź wiedzę i umiejętności – Materia</title>
+<style>
+:root{--ink:#24324a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100dvh;font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;background:linear-gradient(#e6f4ff,#f1f8ea);color:var(--ink)}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;max-width:900px;margin:0 auto}
+header h1{font-size:clamp(17px,3.4vw,26px);margin:0;color:#2e7d32;text-align:center;flex:1}
+.top-right{display:flex;gap:8px;align-items:center}
+.iconbtn{background:#fff;border:none;border-radius:14px;width:46px;height:46px;font-size:24px;display:grid;place-items:center;box-shadow:0 3px 0 #0002;cursor:pointer;text-decoration:none;color:var(--ink);font-family:inherit}
+.gems{background:#fff;border-radius:14px;padding:9px 12px;font-weight:bold;font-size:20px;box-shadow:0 3px 0 #0002;white-space:nowrap}
+main{max-width:900px;margin:0 auto;padding:0 14px 30px}
+.card{background:#fff;border-radius:22px;padding:18px;box-shadow:0 6px 0 #0001,0 10px 24px #0002}
+.hidden{display:none!important}
+/* start */
+.start{text-align:center}
+.start .big{font-size:64px}
+.start h2{margin:4px 0 10px;color:#2e7d32;font-size:clamp(24px,5vw,34px)}
+.rules{list-style:none;padding:0;margin:0 auto 16px;max-width:520px;text-align:left;font-size:18px;line-height:1.5}
+.rules li{padding:4px 0 4px 30px;position:relative}
+.rules li::before{content:'⭐';position:absolute;left:0}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{font:inherit;font-size:20px;font-weight:bold;background:#43a047;color:#fff;border:none;border-radius:16px;padding:12px 26px;box-shadow:0 4px 0 #2e7d32;cursor:pointer;text-decoration:none}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #2e7d32}
+.btn:disabled{background:#b0bec5;box-shadow:0 4px 0 #90a4ae;cursor:default;transform:none}
+.btn.sec{background:#2f8fdc;box-shadow:0 4px 0 #1e63c8}
+/* zadanie */
+.prog{display:flex;gap:6px;justify-content:center;margin:2px 0 12px}
+.prog i{width:28px;height:10px;border-radius:5px;background:#cfd8dc}
+.prog i.ok{background:#43a047}.prog i.bad{background:#e53935}.prog i.cur{background:#ffb300}
+.tn{font-size:14px;font-weight:bold;letter-spacing:1px;color:#8a97a8;text-transform:uppercase;display:flex;justify-content:space-between}
+.q{font-size:clamp(19px,3.2vw,24px);font-weight:bold;margin:6px 0 12px;line-height:1.3}
+.intro{display:flex;justify-content:center;margin-bottom:6px}
+.intro svg{max-width:100%;height:auto}
+.part{margin-top:12px}
+.pt-t{font-size:18px;font-weight:bold;margin-bottom:8px}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.row{border:2px solid #e3eaf0;border-radius:16px;padding:10px 8px;text-align:center;background:#fafcfe}
+.row .pic{width:64px;height:64px;margin:0 auto 2px}
+.row .pic svg{width:100%;height:100%}
+.row .lbl{font-weight:bold;font-size:17px;margin-bottom:8px}
+.row.big .lbl{font-size:26px;color:#1e63c8}
+.opts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.opt{font:inherit;font-size:16px;border:2px solid #cfd8dc;background:#fff;border-radius:12px;padding:6px 10px;cursor:pointer;color:var(--ink)}
+.opt.sel{background:#fff3c4;border-color:#ffb300;font-weight:bold}
+.opt.good{background:#c8f0cc;border-color:#43a047;font-weight:bold}
+.opt.bad{background:#ffd0cc;border-color:#e53935;text-decoration:line-through}
+.opt:disabled{cursor:default;color:var(--ink);opacity:1}
+.choice{display:flex;flex-direction:column;gap:8px}
+.choice .opt{text-align:left;font-size:18px;padding:10px 14px}
+.choice .opt b{color:#1e63c8;margin-right:8px}
+.num{display:flex;align-items:center;gap:8px;font-size:22px;flex-wrap:wrap}
+.num input{width:90px;font:inherit;font-size:24px;text-align:center;border:3px solid #cfd8dc;border-radius:12px;padding:6px;color:var(--ink);background:#fff}
+.num.good input{border-color:#43a047;background:#c8f0cc}
+.num.bad input{border-color:#e53935;background:#ffd0cc;text-decoration:line-through}
+.num .fix{color:#2e7d32;font-weight:bold}
+.actions{display:flex;justify-content:center;gap:10px;margin-top:16px}
+.fb{margin-top:14px;padding:10px 14px;border-radius:14px;font-size:18px;font-weight:bold;text-align:center}
+.fb.ok{background:#e3f6e5;color:#2e7d32}.fb.no{background:#fdecea;color:#c62828}
+/* wynik */
+.end{text-align:center}
+.end .score{font-size:44px;font-weight:bold;margin:6px 0}
+.end .msg{font-size:20px;margin:0 0 14px}
+.endlist{list-style:none;padding:0;margin:0 auto 16px;max-width:640px;text-align:left}
+.endlist li{padding:8px 12px;border-radius:12px;margin-bottom:6px;font-size:17px}
+.endlist li.ok{background:#e3f6e5}.endlist li.no{background:#fdecea}
+.endlist .key{font-size:15px;margin-top:3px;color:#46566e}
+/* druk */
+.ptools{display:flex;gap:10px;justify-content:center;margin-bottom:14px}
+.paper{background:#fff;border-radius:6px;padding:22px 26px;box-shadow:0 6px 24px #0002;font-size:15px;line-height:1.35}
+.paper h1{font-size:22px;margin:0 0 6px;color:#2e7d32}
+.paper .who{margin:10px 0;font-size:15px}
+.paper .prules{margin:0 0 10px;font-size:13px;color:#46566e}
+.ptask{border-top:1.5px solid #cfd8dc;padding:10px 0 8px;break-inside:avoid}
+.ptask h3{margin:0 0 6px;font-size:16px}
+.ptask h3 em{font-style:normal;font-size:13px}
+.pintro{display:flex;justify-content:center}
+.pintro svg{height:140px;width:auto;max-width:100%}
+.ppt{font-weight:bold;margin:6px 0 4px}
+.prows{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 12px}
+.prow{display:flex;gap:6px;align-items:center}
+.ppic{width:40px;height:40px;flex:none}
+.ppic svg{width:100%;height:100%}
+.pboxes{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:13px}
+.pchoice div{margin:3px 0}
+.pnum{margin:6px 0}
+/* czarno-białe: czarne kontury i napisy */
+.paper svg :not(text){stroke:#111}
+.paper svg :not(text):not([stroke-width]){stroke-width:2.5}
+.paper svg [stroke="#fff"]{stroke:#fff}
+.paper svg [opacity],.paper svg [stroke="none"]{stroke:none}
+.pintro.i-cycle svg{height:200px}
+.paper svg text{fill:#000;stroke:none}
+.paper svg .col{fill:#333}
+.pintro.i-thermo svg{height:220px}
+.ppic{width:48px;height:48px}
+.pkey{break-before:page;padding-top:10px}
+.pkey h2{font-size:20px;margin:0 0 8px;color:#2e7d32}
+.pkey li{margin-bottom:5px}
+@media (max-width:600px){.prows{grid-template-columns:1fr 1fr}.paper{padding:14px}}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff}
+  header,.ptools{display:none!important}
+  main{max-width:none;padding:0}
+  .paper{box-shadow:none;padding:0;border-radius:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="iconbtn" href="index.html" title="Menu">🏠</a>
+  <h1>Sprawdź wiedzę i umiejętności</h1>
+  <div class="top-right">
+    <div class="gems" id="gems">0 ⭐</div>
+    <button class="iconbtn" id="soundBtn" title="Dźwięk">🔊</button>
+  </div>
+</header>
+
+<main>
+  <section class="card start" id="start">
+    <div class="big">🏆</div>
+    <h2>Materia – sprawdzian</h2>
+    <ul class="rules">
+      <li>Rozwiąż 9 zadań i sprawdź, ile wiesz o materii.</li>
+      <li>Za każde poprawnie rozwiązane zadanie dostaniesz gwiazdki.</li>
+      <li>Im trudniejsze zadanie, tym więcej gwiazdek.</li>
+      <li>Liczy się tylko <b>całe</b> poprawnie rozwiązane zadanie.</li>
+      <li>Każde zadanie rozwiązujesz tylko raz – czytaj uważnie!</li>
+    </ul>
+    <div class="btns">
+      <button class="btn" id="startBtn">Start ▶</button>
+      <a class="btn sec" href="#druk">🖨️ Wersja do druku</a>
+    </div>
+  </section>
+
+  <section class="card hidden" id="game">
+    <div class="prog" id="prog"></div>
+    <div class="tn" id="tn"></div>
+    <div class="q" id="q"></div>
+    <div class="intro" id="intro"></div>
+    <div id="parts"></div>
+    <div class="fb hidden" id="fb"></div>
+    <div class="actions">
+      <button class="btn" id="checkBtn" disabled>Sprawdź ✔</button>
+      <button class="btn sec hidden" id="nextBtn">Dalej ›</button>
+    </div>
+  </section>
+
+  <section class="card end hidden" id="end">
+    <div class="start"><div class="big">🏆</div></div>
+    <div class="score" id="endGems"></div>
+    <p class="msg" id="endMsg"></p>
+    <ul class="endlist" id="endList"></ul>
+    <div class="btns">
+      <button class="btn" id="againBtn">Jeszcze raz 🔄</button>
+      <a class="btn sec" href="index.html">Menu 🏠</a>
+    </div>
+  </section>
+
+  <section class="hidden" id="print">
+    <div class="ptools">
+      <button class="btn" onclick="window.print()">🖨️ Drukuj</button>
+      <a class="btn sec" href="#">← Wróć</a>
+    </div>
+    <div class="paper" id="paper"></div>
+  </section>
+</main>
+
+<script>
+/* ---------- Obrazki (SVG) ---------- */
+const glass=(fill,top)=>`<svg viewBox="0 0 100 100"><path d="M27 14 L73 14 L66 90 Q50 94 34 90 Z" fill="#eef6fb" stroke="#90a9bb" stroke-width="3"/><path d="M30 38 L70 38 L66 88 Q50 92 34 88 Z" fill="${fill}"/><path d="M30 38 L70 38" stroke="${top}" stroke-width="3"/><path d="M36 22 L35 82" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"/></svg>`;
+const lego=(x,y,c)=>`<rect x="${x}" y="${y+6}" width="38" height="20" rx="3" fill="${c}"/>`+[5,16,27].map(d=>`<rect x="${x+d}" y="${y}" width="7" height="7" rx="2" fill="${c}"/>`).join('');
+const PICS={
+  ball:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#e8772e" stroke="#8a3d0f" stroke-width="3"/><path d="M12 50h76M50 12v76M24 22q18 28 0 56M76 22q-18 28 0 56" stroke="#8a3d0f" stroke-width="3" fill="none"/></svg>`,
+  fork:`<svg viewBox="0 0 100 100"><g transform="rotate(35 50 50)"><rect x="46" y="44" width="8" height="50" rx="4" fill="#9aa6b1"/><path d="M36 8v24q0 12 14 14q14-2 14-14V8" fill="none" stroke="#9aa6b1" stroke-width="5"/><path d="M45 8v26M55 8v26" stroke="#9aa6b1" stroke-width="4"/></g></svg>`,
+  blocks:`<svg viewBox="0 0 100 100">${lego(6,58,'#e53935')}${lego(52,22,'#f2c418')}${lego(30,38,'#1e63c8')}${lego(54,62,'#43a047')}</svg>`,
+  bottle:`<svg viewBox="0 0 100 100"><rect x="43" y="4" width="14" height="9" rx="2" fill="#1e88e5"/><path d="M44 13h12v8q12 8 12 20v48q0 6-6 6H38q-6 0-6-6V41q0-12 12-20z" fill="#e3f2fd" stroke="#64a8d8" stroke-width="2.5"/><path d="M33 48h34v41q0 5-5 5H38q-5 0-5-5z" fill="#90caf9" opacity=".8"/><rect x="32" y="56" width="36" height="14" fill="#fff" opacity=".75"/><path d="M40 28v60" stroke="#fff" stroke-width="3" opacity=".7"/></svg>`,
+  milk:glass('#fffdf4','#e2dcc4'),
+  juice:glass('#f7a823','#e08a00'),
+  kettle:`<svg viewBox="0 0 100 100"><path d="M16 40 q-7 -8 0 -15 q7 -7 0 -15" stroke="#b7c2c9" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M28 36 q-7 -8 0 -15 q7 -7 0 -15" stroke="#cfd8dc" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M28 70 L12 50 L17 47 L32 62" fill="#b0bec5" stroke="#78909c" stroke-width="2"/><path d="M70 58 q20 0 14 22" stroke="#546e7a" stroke-width="5" fill="none"/><path d="M24 92 q-4 -34 28 -38 q32 4 28 38 z" fill="#b0bec5" stroke="#78909c" stroke-width="2"/><rect x="40" y="48" width="24" height="7" rx="3" fill="#78909c"/><circle cx="52" cy="46" r="4" fill="#546e7a"/></svg>`,
+  balloon:`<svg viewBox="0 0 100 100"><path d="M50 78 q-6 8 2 20" stroke="#777" fill="none" stroke-width="1.5"/><ellipse cx="50" cy="42" rx="27" ry="33" fill="#e53935"/><polygon points="45,74 55,74 50,80" fill="#b71c1c"/><ellipse cx="39" cy="29" rx="6" ry="11" fill="#fff" opacity=".45"/></svg>`,
+  eraser:`<svg viewBox="0 0 100 100"><g transform="rotate(-20 50 50)"><rect x="14" y="38" width="40" height="24" rx="4" fill="#e53935"/><rect x="50" y="38" width="36" height="24" rx="4" fill="#1e63c8"/><rect x="14" y="38" width="72" height="6" rx="3" fill="#fff" opacity=".3"/></g></svg>`,
+  dough:`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="84" rx="42" ry="7" fill="#efe4cf"/><path d="M14 82q-4-30 20-42q14-14 32-4q22 10 20 46z" fill="#f3e2b8" stroke="#c9ad73" stroke-width="2.5"/><path d="M36 50q8-6 18-2M58 60q8 2 12 10" stroke="#d9c08a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
+  band:`<svg viewBox="0 0 100 100"><path d="M14 34Q50 40 86 68" stroke="#f48fb1" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M14 34Q48 62 86 68" stroke="#ec6f9c" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M20 18l-10 6 4-11M80 86l10-6-4 11" stroke="#8a97a8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  fence:`<svg viewBox="0 0 100 100"><rect x="4" y="44" width="92" height="6" fill="#546e7a"/><rect x="4" y="76" width="92" height="6" fill="#546e7a"/>${[12,26,40,54,68,82].map(x=>`<rect x="${x-2}" y="24" width="4" height="66" fill="#455a64"/><polygon points="${x-6},28 ${x},12 ${x+6},28" fill="#455a64"/><circle cx="${x+7}" cy="63" r="5" fill="none" stroke="#546e7a" stroke-width="2.5"/>`).join('')}</svg>`,
+  cookies:`<svg viewBox="0 0 100 100"><circle cx="36" cy="60" r="24" fill="#e9b96e" stroke="#c48a3a" stroke-width="3"/><circle cx="64" cy="44" r="24" fill="#f0c47e" stroke="#c48a3a" stroke-width="3"/>${[[56,38],[70,48],[62,54],[30,60],[42,66]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#c48a3a"/>`).join('')}<circle cx="82" cy="82" r="3" fill="#e9b96e"/><circle cx="74" cy="88" r="2" fill="#e9b96e"/></svg>`
+};
+
+/* modele drobinowe: 1 = stały, 2 = ciecz, 3 = gaz */
+function model(type){
+  const P=[];
+  if(type===1){for(let r=0;r<10;r++)for(let i=0;i<11;i++)P.push([6+i*9.2+(r%2?4.6:0),8+r*9.2])}
+  else if(type===2){for(let r=0;r<9;r++)for(let i=0;i<9;i++){if((i*3+r*5)%6===0)continue;P.push([8+i*11+(r%2?5:0)+((i*7+r*13)%5)-2,8+r*11+((i*11+r*3)%5)-2])}}
+  else P.push([32,28],[70,24],[52,56],[24,66],[74,74]);
+  const lim=type===3?44:39;
+  return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#8a97a8" stroke-width="2"/>${P.filter(([x,y])=>Math.hypot(x-50,y-50)<=lim).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.3" fill="#616d7a"/>`).join('')}</svg>`;
+}
+const num=(x,y,n)=>`<circle cx="${x}" cy="${y}" r="11" fill="#fff" stroke="#1e63c8" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e63c8">${n}</text>`;
+const cloud=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-24 10a10 10 0 0 1 4-18a14 14 0 0 1 26-6a11 11 0 0 1 18 10a8 8 0 0 1-2 14z" fill="#fff" stroke="#7d8b99" stroke-width="1.6"/></g>`;
+const tree=(x,y)=>`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-14}" stroke="#6d4c41" stroke-width="2"/><path d="M${x-10} ${y-13}a6 6 0 0 1 2-10a7 7 0 0 1 12-3a6 6 0 0 1 6 8a5 5 0 0 1-2 5z" fill="#c8e6c9" stroke="#558b2f" stroke-width="1.5"/>`;
+const pine=(x,y)=>`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-6}" stroke="#6d4c41" stroke-width="2"/><polygon points="${x},${y-32} ${x-8},${y-18} ${x-4},${y-18} ${x-11},${y-6} ${x+11},${y-6} ${x+4},${y-18} ${x+8},${y-18}" fill="#c8e6c9" stroke="#2e7d32" stroke-width="1.5"/>`;
+const INTRO={
+  models:()=>`<svg viewBox="0 0 330 120" width="330">${[1,2,3].map((t,i)=>`<g transform="translate(${10+i*110} 0)">${model(t).replace('<svg viewBox="0 0 100 100">','<svg width="90" height="90" viewBox="0 0 100 100">')}<g transform="translate(45 106)">${num(0,0,t)}</g></g>`).join('')}</svg>`,
+  thermo:()=>{
+    const y=t=>30+(40-t)*2.6;
+    let s=`<svg viewBox="0 0 130 240" width="120"><rect x="14" y="8" width="102" height="228" rx="24" fill="#f5f7fa" stroke="#b0bec5" stroke-width="2"/><text x="92" y="30" font-size="14" font-weight="bold" fill="#455a64">°C</text><rect x="59" y="22" width="12" height="180" rx="6" fill="#fff" stroke="#90a4ae" stroke-width="1.5"/><circle class="col" cx="65" cy="212" r="13" fill="#e53935"/><rect class="col" x="61" y="${y(0)}" width="8" height="${210-y(0)}" fill="#e53935"/>`;
+    for(let t=-20;t<=40;t+=2){const yy=y(t),big=t%10===0;s+=`<line x1="${big?44:50}" x2="58" y1="${yy}" y2="${yy}" stroke="#455a64" stroke-width="${big?1.8:1}"/>`;if(big)s+=`<text x="41" y="${yy+4}" text-anchor="end" font-size="15" font-weight="bold" fill="${t<0?'#1e63c8':'#c62828'}">${t<0?'−'+(-t):t}</text>`}
+    return s+'</svg>';
+  },
+  cycle:()=>`<svg viewBox="0 0 360 220" width="400"><defs><marker id="arC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1e63c8"/></marker></defs>
+<path d="M0 220V150Q35 72 70 64Q86 70 98 96Q140 146 220 166Q255 174 280 188L280 220Z" fill="#f1f8e9" stroke="#7d8b99" stroke-width="1.8"/>
+<path d="M100 106Q145 152 225 173Q256 181 276 194" stroke="#64b5f6" stroke-width="2.5" fill="none"/>
+<rect x="262" y="190" width="98" height="30" fill="#e3f2fd" stroke="none"/>
+${[194,204,214].map(y=>`<path d="M262 ${y}q8-4 16 0t16 0t16 0t16 0t16 0t16 0" stroke="#64b5f6" stroke-width="1.6" fill="none"/>`).join('')}
+${tree(138,132)}${pine(162,143)}${tree(188,154)}
+${Array.from({length:12},(_,i)=>`<circle cx="${50+(i*11)%44}" cy="${44+(i*7)%20}" r="1.6" fill="#fff" stroke="#7d8b99" stroke-width=".8"/>`).join('')}
+${Array.from({length:14},(_,i)=>`<ellipse cx="${122+(i*13)%50}" cy="${66+(i*17)%34}" rx="2" ry="3.4" fill="#64b5f6" stroke="#1e63c8" stroke-width=".8"/>`).join('')}
+${cloud(72,24,1.25)}${cloud(146,44,1.25)}${cloud(318,104,.9)}
+<path d="M124 74Q108 82 100 96" stroke="#1e63c8" stroke-width="2.5" fill="none" marker-end="url(#arC)"/>
+<text x="38" y="102" font-size="15" font-weight="bold" fill="#1e63c8">opady</text>
+<path d="M300 84Q240 22 182 40" stroke="#1e63c8" stroke-width="2.5" fill="none" marker-end="url(#arC)"/>
+<text x="246" y="26" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e63c8">przemieszczanie się</text>
+<path d="M238 162Q262 118 300 116" stroke="#1e63c8" stroke-width="2.5" fill="none" marker-end="url(#arC)"/>
+<path d="M300 188Q308 150 316 124" stroke="#1e63c8" stroke-width="2.5" fill="none" marker-end="url(#arC)"/>
+<path d="M60 112Q110 176 258 200" stroke="#1e63c8" stroke-width="2.5" fill="none" marker-end="url(#arC)"/>
+${num(334,152,1)}${num(344,98,2)}${num(136,166,3)}</svg>`,
+  scheme:()=>{
+    const box=(x,a,b,bold)=>`<rect x="${x}" y="40" width="84" height="50" rx="8" fill="${bold?'#fff8d6':'#fff'}" stroke="#2f8fdc" stroke-width="2"/>`+(b?`<text x="${x+42}" y="61" text-anchor="middle" font-size="12">${a}</text><text x="${x+42}" y="77" text-anchor="middle" font-size="12">${b}</text>`:`<text x="${x+42}" y="72" text-anchor="middle" font-size="22" font-weight="bold" fill="#1e63c8">${a}</text>`);
+    const arc=(x1,x2,up)=>`<path d="M${x1} ${up?44:86}Q${(x1+x2)/2} ${up?14:116} ${x2} ${up?44:86}" stroke="#2f8fdc" stroke-width="2" fill="none" marker-end="url(#arS)"/>`;
+    return `<svg viewBox="0 0 350 130" width="380"><defs><marker id="arS" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2f8fdc"/></marker></defs>
+${box(4,'stan gazowy –','para wodna')}${box(133,'A','',1)}${box(262,'stan stały –','lód')}
+${arc(84,137,1)}${arc(137,84,0)}${arc(213,266,1)}${arc(266,213,0)}
+<text x="110" y="16" text-anchor="middle" font-size="12" font-weight="bold">skraplanie</text>
+<text x="240" y="16" text-anchor="middle" font-size="12" font-weight="bold">krzepnięcie</text>
+${num(110,118,'B')}${num(240,118,'C')}</svg>`;
+  }
+};
+
+/* ---------- Zadania ---------- */
+const T=[
+  {d:1,q:'Wskaż, które przykłady materii są w stanie stałym, które w ciekłym, a które w gazowym.',parts:[{k:'rows',opts:['stały','ciekły','gazowy'],rows:[
+    {pic:'ball',l:'powietrze w piłce',ok:2},{pic:'fork',l:'widelec',ok:0},{pic:'blocks',l:'klocki',ok:0},
+    {pic:'bottle',l:'woda mineralna',ok:1},{pic:'milk',l:'mleko',ok:1},{pic:'kettle',l:'para wodna',ok:2}]}]},
+  {d:2,q:'Dopasuj do przykładów materii (A, B, C) właściwe modele drobinowe (1, 2, 3).',intro:'models',parts:[{k:'rows',opts:['1','2','3'],rows:[
+    {pic:'juice',l:'A. sok',ok:1},{pic:'balloon',l:'B. powietrze w balonie',ok:2},{pic:'eraser',l:'C. gumka',ok:0}]}]},
+  {d:1,q:'Wskaż ciało stałe: kruche, sprężyste, twarde i plastyczne.',parts:[{k:'rows',opts:['kruche','sprężyste','twarde','plastyczne'],rows:[
+    {pic:'dough',l:'ciasto',ok:3},{pic:'band',l:'guma do ćwiczeń',ok:1},{pic:'fence',l:'stalowe ogrodzenie',ok:2},{pic:'cookies',l:'ciastka',ok:0}]}]},
+  {d:1,q:'Wskaż poprawne dokończenie zdania.',parts:[{k:'choice',t:'Woda jest nieściśliwa, ponieważ drobiny cieczy…',opts:[
+    'są blisko siebie i są w ciągłym ruchu.','są daleko od siebie i są w ciągłym ruchu.',
+    'są blisko siebie i nie mogą się swobodnie przemieszczać.','są daleko od siebie i nie mogą się swobodnie przemieszczać.'],ok:0}]},
+  {d:2,q:'Na rysunku jest termometr zaokienny.',intro:'thermo',parts:[
+    {k:'num',lbl:'a)',t:'Odczytaj temperaturę.',ok:0,unit:'°C'},
+    {k:'choice',lbl:'b)',t:'W jakim stanie będzie woda, gdy na kilka godzin wystawimy ją na zewnątrz?',opts:[
+      'Tylko w stanie ciekłym.','Tylko w stanie gazowym.','Tylko w stanie stałym (lód).','W stanie stałym i gazowym.'],ok:2}]},
+  {d:2,q:'W drodze do szkoły Ola zauważyła na asfalcie kałużę. Kiedy po południu wracała do domu, kałuży już nie było. Co się stało?',parts:[{k:'choice',opts:[
+    'Woda w kałuży zamarzła.','Woda w kałuży wyparowała.','Woda w kałuży wsiąkła w asfalt.','Woda w kałuży zamieniła się w asfalt.'],ok:1}]},
+  {d:2,q:'Radek narysował obieg wody w przyrodzie. Które etapy oznaczył numerami 1, 2 i 3?',intro:'cycle',parts:[{k:'rows',opts:['parowanie','skraplanie','spływ do mórz i oceanów','krzepnięcie'],rows:[
+    {l:'1',ok:0},{l:'2',ok:1},{l:'3',ok:2}]}]},
+  {d:2,q:'Przyporządkuj właściwości do rodzaju wody.',key:'woda pitna: B, C, D · woda z akwarium: A, E, F',parts:[{k:'rows',opts:['woda pitna','woda z akwarium'],rows:[
+    {l:'A. Mętna',ok:1},{l:'B. Przejrzysta',ok:0},{l:'C. Bezbarwna',ok:0},{l:'D. Bez zapachu',ok:0},{l:'E. Lekko zielonkawa',ok:1},{l:'F. Może mieć zapach',ok:1}]}]},
+  {d:2,q:'Krzyś narysował schemat zmian stanów skupienia wody. Uzupełnij, co oznaczają litery A, B i C.',intro:'scheme',parts:[{k:'rows',opts:['stan ciekły – woda','parowanie','topnienie','skraplanie','krzepnięcie'],rows:[
+    {l:'A',ok:0},{l:'B',ok:1},{l:'C',ok:2}]}]}
+];
+const MAX=T.reduce((s,t)=>s+t.d,0);
+const PRAISE=['Brawo!','Super!','Świetnie!','Dokładnie!','Ekstra!'];
+const LET='ABCD';
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const lbl=p=>(p.lbl?p.lbl+' ':'')+(p.t||'');
+function key(t){
+  if(t.key)return t.key;
+  return t.parts.map(p=>(p.lbl?p.lbl+' ':'')+(p.k==='rows'?p.rows.map(r=>`${r.l} – ${p.opts[r.ok]}`).join(', ')
+    :p.k==='choice'?`${LET[p.ok]}. ${p.opts[p.ok]}`:`${p.ok} ${p.unit}`)).join(' · ');
+}
+
+/* ---------- Dźwięk ---------- */
+let soundOn=true,actx=null;
+function beep(freqs,dur=.12,type='sine'){
+  if(!soundOn)return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    const t=actx.currentTime;
+    freqs.forEach((f,i)=>{
+      const o=actx.createOscillator(),g=actx.createGain();
+      o.type=type;o.frequency.value=f;
+      g.gain.setValueAtTime(.0001,t+i*dur);
+      g.gain.exponentialRampToValueAtTime(.2,t+i*dur+.02);
+      g.gain.exponentialRampToValueAtTime(.0001,t+(i+1)*dur);
+      o.connect(g).connect(actx.destination);o.start(t+i*dur);o.stop(t+(i+1)*dur+.02);
+    });
+  }catch(e){}
+}
+$('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊':'🔇'};
+
+/* ---------- Gra ---------- */
+let cur=0,gems=0,res=[],sel=[];
+function show(id){['start','game','end','print'].forEach(x=>$(x).classList.toggle('hidden',x!==id));window.scrollTo(0,0)}
+function updGems(){$('gems').textContent=gems+' ⭐'}
+function start(){cur=0;gems=0;res=[];updGems();show('game');render()}
+function partHTML(p,pi){
+  let h=`<div class="part">${p.t?`<div class="pt-t">${lbl(p)}</div>`:''}`;
+  if(p.k==='rows')h+=`<div class="rows">${p.rows.map((r,ri)=>`<div class="row${r.pic?'':' big'}">${r.pic?`<div class="pic">${PICS[r.pic]}</div>`:''}<div class="lbl">${r.l}</div><div class="opts">${p.opts.map((o,oi)=>`<button class="opt" data-p="${pi}" data-r="${ri}" data-o="${oi}">${o}</button>`).join('')}</div></div>`).join('')}</div>`;
+  else if(p.k==='choice')h+=`<div class="choice">${p.opts.map((o,oi)=>`<button class="opt" data-p="${pi}" data-o="${oi}"><b>${LET[oi]}.</b>${o}</button>`).join('')}</div>`;
+  else h+=`<div class="num" id="num${pi}"><button class="iconbtn" data-p="${pi}" data-s="-1">−</button><input id="in${pi}" data-p="${pi}" inputmode="decimal" placeholder="?" autocomplete="off"><span>${p.unit}</span><button class="iconbtn" data-p="${pi}" data-s="1">+</button></div>`;
+  return h+'</div>';
+}
+function render(){
+  const t=T[cur];
+  sel=t.parts.map(p=>p.k==='rows'?p.rows.map(()=>null):null);
+  $('prog').innerHTML=T.map((_,i)=>`<i class="${i<cur?(res[i]?'ok':'bad'):i===cur?'cur':''}"></i>`).join('');
+  $('tn').innerHTML=`<span>Zadanie ${cur+1} z ${T.length}</span><span>${'⭐'.repeat(t.d)}</span>`;
+  $('q').textContent=t.q;
+  $('intro').innerHTML=t.intro?INTRO[t.intro]():'';
+  $('parts').innerHTML=t.parts.map(partHTML).join('');
+  $('fb').className='fb hidden';
+  $('checkBtn').classList.remove('hidden');$('nextBtn').classList.add('hidden');
+  upd();window.scrollTo(0,0);
+}
+const toNum=s=>parseFloat(String(s).replace('−','-').replace(',','.'));
+function upd(){$('checkBtn').disabled=!sel.every(s=>Array.isArray(s)?s.every(x=>x!==null):s!==null&&s!==''&&!isNaN(toNum(s)))}
+$('parts').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  const p=+b.dataset.p;
+  if(b.dataset.s){const inp=$('in'+p);const v=(toNum(inp.value)||0)+(+b.dataset.s);inp.value=v;sel[p]=String(v);beep([520],.05);upd();return}
+  if(b.dataset.r!==undefined)sel[p][+b.dataset.r]=+b.dataset.o;else sel[p]=+b.dataset.o;
+  b.parentNode.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b));
+  beep([520],.05);upd();
+});
+$('parts').addEventListener('input',e=>{if(e.target.dataset.p!==undefined){sel[+e.target.dataset.p]=e.target.value.trim();upd()}});
+function mark(btns,ok,chosen){btns.forEach(b=>{const o=+b.dataset.o;b.disabled=true;if(o===ok)b.classList.add('good');else if(o===chosen)b.classList.add('bad')})}
+function check(){
+  const t=T[cur];let all=true;
+  t.parts.forEach((p,pi)=>{
+    if(p.k==='rows')p.rows.forEach((r,ri)=>{mark($('parts').querySelectorAll(`.opt[data-p="${pi}"][data-r="${ri}"]`),r.ok,sel[pi][ri]);if(sel[pi][ri]!==r.ok)all=false});
+    else if(p.k==='choice'){mark($('parts').querySelectorAll(`.opt[data-p="${pi}"]`),p.ok,sel[pi]);if(sel[pi]!==p.ok)all=false}
+    else{
+      const ok=toNum(sel[pi])===p.ok,box=$('num'+pi);
+      box.classList.add(ok?'good':'bad');$('in'+pi).disabled=true;box.querySelectorAll('button').forEach(b=>b.disabled=true);
+      if(!ok){all=false;box.insertAdjacentHTML('beforeend',`<span class="fix">→ ${p.ok} ${p.unit}</span>`)}
+    }
+  });
+  res[cur]=all;if(all){gems+=t.d;updGems()}
+  const fb=$('fb');fb.className='fb '+(all?'ok':'no');
+  fb.textContent=all?`${pick(PRAISE)} +${t.d} ⭐`:'Nie tym razem. Zielone odpowiedzi są poprawne.';
+  beep(all?[660,880,1100]:[300,220],all?.1:.16,all?'sine':'square');
+  $('checkBtn').classList.add('hidden');
+  $('nextBtn').textContent=cur<T.length-1?'Dalej ›':'Wynik 🏆';$('nextBtn').classList.remove('hidden');
+}
+function next(){if(cur<T.length-1){cur++;render()}else end()}
+function end(){
+  show('end');
+  $('endGems').textContent=`${gems} / ${MAX} ⭐`;
+  $('endMsg').textContent=gems===MAX?'Mistrz materii! Wszystkie gwiazdki! 🏆':gems>=11?'Bardzo dobrze! 🌟':gems>=6?'Nieźle! Powtórz zadania oznaczone ❌.':'Zagraj jeszcze raz w gry z lekcji i spróbuj ponownie 🙂';
+  $('endList').innerHTML=T.map((t,i)=>`<li class="${res[i]?'ok':'no'}"><b>${res[i]?'✅':'❌'} Zadanie ${i+1}</b> ${res[i]?'+'+'⭐'.repeat(t.d):`<div class="key">Poprawnie: ${key(t)}</div>`}</li>`).join('');
+  beep(gems>=MAX/2?[523,659,784,1047]:[392,330],.14);
+}
+$('startBtn').onclick=start;$('checkBtn').onclick=check;$('nextBtn').onclick=next;$('againBtn').onclick=start;
+
+/* ---------- Wersja do druku ---------- */
+function renderPrint(){
+  $('paper').innerHTML=`<h1>Sprawdź wiedzę i umiejętności – Materia</h1>
+<div class="who">Imię i nazwisko: ____________________________ &nbsp; Klasa: ______ &nbsp; Data: ____________</div>
+<p class="prules">Za każde poprawnie rozwiązane zadanie otrzymasz gwiazdki ★. Liczy się tylko całe poprawnie rozwiązane zadanie. Zaznacz ☐ właściwe odpowiedzi.</p>`+
+  T.map((t,i)=>`<section class="ptask"><h3>${i+1}. ${t.q} <em>${'★'.repeat(t.d)}</em></h3>${t.intro?`<div class="pintro i-${t.intro}">${INTRO[t.intro]()}</div>`:''}${t.parts.map(p=>{
+    let h=p.t?`<div class="ppt">${lbl(p)}</div>`:'';
+    if(p.k==='rows')h+=`<div class="prows">${p.rows.map(r=>`<div class="prow">${r.pic?`<div class="ppic">${PICS[r.pic]}</div>`:''}<div><b>${r.l}</b><div class="pboxes">${p.opts.map(o=>`<span>☐ ${o}</span>`).join('')}</div></div></div>`).join('')}</div>`;
+    else if(p.k==='choice')h+=`<div class="pchoice">${p.opts.map((o,oi)=>`<div>☐ <b>${LET[oi]}.</b> ${o}</div>`).join('')}</div>`;
+    else h+=`<div class="pnum">Temperatura: ____________ ${p.unit}</div>`;
+    return h;}).join('')}</section>`).join('')+
+  `<section class="pkey"><h2>Odpowiedzi</h2><ol>${T.map(t=>`<li>${key(t)} <em>(${'★'.repeat(t.d)})</em></li>`).join('')}</ol><p><b>Razem: ${MAX} ★</b></p></section>`;
+}
+function route(){if(location.hash==='#druk'){renderPrint();show('print')}else if(!$('print').classList.contains('hidden'))show('start')}
+window.addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
