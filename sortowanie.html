@@ -76,8 +76,28 @@ main{flex:1;width:100%;max-width:920px;display:flex;flex-direction:column;align-
 .chips{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;padding:2px 6px 8px}
 .chips span{background:var(--bg);border:1px solid var(--c);border-radius:10px;padding:2px 7px;font-size:.92em;color:#5b6b80}
 .chips span b{color:var(--c)}
-.sc-cols.focus .sc-col{opacity:.4}
-.sc-cols.focus .sc-col.active{opacity:1;box-shadow:0 0 0 5px #ffd54f;transform:scale(1.03)}
+.focus .sc-col{opacity:.4}
+.focus .sc-col.active{opacity:1;box-shadow:0 0 0 5px #ffd54f;transform:scale(1.03)}
+/* telefon: jedna tabela zamiast trzech kolumn */
+.pt,.pt-notes{display:none}
+@media (max-width:600px){
+  .sc-cols{display:none}
+  .pt{display:table;width:100%;border-collapse:separate;border-spacing:3px 0;font-size:14px}
+  .pt th{color:#fff;border-radius:12px 12px 0 0;padding:5px 2px;font-size:14px;line-height:1.2;width:24%}
+  .pt th.corner{width:auto}
+  .pt th.solid{background:var(--solid)}.pt th.liquid{background:var(--liquid)}.pt th.gas{background:var(--gas)}
+  .pt td{padding:6px 2px;text-align:center;border-bottom:1px solid #fff;font-size:20px}
+  .pt td[data-state=solid]{background:#fdf0e8}.pt td[data-state=liquid]{background:#eaf4fc}.pt td[data-state=gas]{background:#ebf6ee}
+  .pt td.q{text-align:left;font-size:13px;padding-right:4px;color:#46566e}
+  .pt .sc-pics{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;background:none;padding:0}
+  .pt .sc-pics svg{width:30px;height:30px}
+  .pt-notes{display:block;text-align:left;font-size:14px;margin-top:8px;color:#46566e}
+  .pt-notes div{border-left:5px solid;border-radius:8px;padding:5px 8px;margin:4px 0;line-height:1.35}
+  .pt-notes .solid{border-color:var(--solid);background:#fdf0e8}.pt-notes .liquid{border-color:var(--liquid);background:#eaf4fc}.pt-notes .gas{border-color:var(--gas);background:#ebf6ee}
+  .focus .pt [data-state],.focus .pt-notes [data-state]{opacity:.3}
+  .focus .pt .active,.focus .pt-notes .active{opacity:1}
+  .focus .pt-notes .active{box-shadow:0 0 0 3px #ffd54f}
+}
 .btn{border:none;border-radius:16px;padding:12px 26px;font-size:clamp(18px,3vw,24px);font-weight:bold;cursor:pointer;color:#fff;
   background:#43a047;box-shadow:0 5px 0 #2e7d32;margin-top:10px;font-family:inherit}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #2e7d32}
@@ -158,6 +178,18 @@ main{flex:1;width:100%;max-width:920px;display:flex;flex-direction:column;align-
         <div class="sc-row"><span>🤏 Da się ścisnąć?</span><b>✅</b></div>
         <div class="sc-note">Wypełnia <b>całą przestrzeń</b>.<br>Ta sama ilość: mały balon albo cały pokój.</div>
       </div>
+    </div>
+    <!-- wersja na telefon: jedna tabela -->
+    <table class="pt">
+      <tr><th class="corner"></th><th class="solid" data-state="solid">🧊<br>Ciało stałe</th><th class="liquid" data-state="liquid">💧<br>Ciecz</th><th class="gas" data-state="gas">🎈<br>Gaz</th></tr>
+      <tr><td></td><td data-state="solid"><div class="sc-pics" data-pics="ice,brick"></div></td><td data-state="liquid"><div class="sc-pics" data-pics="water,oil"></div></td><td data-state="gas"><div class="sc-pics" data-pics="balloonG,kettle"></div></td></tr>
+      <tr><td class="q">📐 Własny kształt?</td><td data-state="solid">✅</td><td data-state="liquid">❌</td><td data-state="gas">❌</td></tr>
+      <tr><td class="q">🤏 Da się ścisnąć?</td><td data-state="solid">❌</td><td data-state="liquid">❌</td><td data-state="gas">✅</td></tr>
+    </table>
+    <div class="pt-notes">
+      <div class="solid" data-state="solid">🧊 Może być: <b>twarde</b> · <b>plastyczne</b> · <b>sprężyste</b> · <b>kruche</b></div>
+      <div class="liquid" data-state="liquid">💧 Przyjmuje <b>kształt naczynia</b>. Po przelaniu jest jej <b>tyle samo</b>.</div>
+      <div class="gas" data-state="gas">🎈 Wypełnia <b>całą przestrzeń</b>: mały balon albo cały pokój.</div>
     </div>
     <button class="btn" id="schemeBtn">Rozumiem 👍</button>
   </div>
@@ -404,9 +436,9 @@ let schemeMode='info';
 function openScheme(mode,msg,state){
   schemeMode=mode;
   $('schemeMsg').innerHTML=msg||'';
-  const cols=$('scCols');
-  cols.classList.toggle('focus',!!state);
-  cols.querySelectorAll('.sc-col').forEach(c=>c.classList.toggle('active',c.dataset.state===state));
+  const box=$('schemeModal').querySelector('.modal-box');
+  box.classList.toggle('focus',!!state);
+  box.querySelectorAll('[data-state]').forEach(c=>c.classList.toggle('active',c.dataset.state===state));
   $('schemeBtn').textContent=mode==='mistake'?'Rozumiem 👍':'Zamknij ✖';
   $('schemeModal').classList.remove('hidden');
   $('schemeModal').querySelector('.modal-box').scrollTop=0;
