@@ -17,6 +17,11 @@ h1{font-size:clamp(18px,3.4vw,28px);margin:0;color:#2e7d32}
 .progress{width:min(920px,94%);height:12px;background:#dbe6d3;border-radius:8px;overflow:hidden;flex-shrink:0}
 .progress>div{height:100%;width:0;background:#66bb6a;transition:width .4s}
 main{flex:1;width:100%;max-width:920px;display:flex;flex-direction:column;align-items:center;padding:8px 12px 16px;min-height:0}
+.def{width:min(640px,100%);background:#fffdf3;border:3px solid #ffd54f;border-radius:18px;padding:8px 14px;margin:6px 0 2px;
+  text-align:center;font-size:clamp(14px,2.3vw,18px);line-height:1.4;flex-shrink:0}
+.def-h{font-weight:bold;color:#e08a00;font-size:clamp(15px,2.5vw,20px);margin-bottom:2px}
+.more{display:inline-block;margin-left:6px;color:#1e63c8;font-weight:bold;text-decoration:underline;cursor:pointer}
+.c-s{color:var(--solid);font-weight:bold}.c-l{color:var(--liquid);font-weight:bold}.c-g{color:var(--gas);font-weight:bold}
 .question{font-size:clamp(16px,2.6vw,22px);margin:6px 0 4px;text-align:center;font-weight:bold;color:#46566e}
 .stage{flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:190px;position:relative}
 .card{width:min(300px,72vw);min-height:180px;background:#fff;border-radius:22px;box-shadow:0 6px 0 #0001,0 10px 24px #0002;
@@ -58,17 +63,21 @@ main{flex:1;width:100%;max-width:920px;display:flex;flex-direction:column;align-
 .msg{background:#fff8e1;border:3px solid #ffb300;border-radius:16px;padding:10px 14px;margin-bottom:12px;font-size:clamp(16px,2.6vw,21px)}
 .msg:empty{display:none}
 .msg b.ans{font-size:1.2em}
-.sc-def{font-size:clamp(14px,2.3vw,18px);margin:0 0 10px;color:#46566e}
-.sc-top{display:inline-block;border:2px solid #66bb6a;background:#e8f5e9;border-radius:12px;padding:6px 18px;font-weight:bold;font-size:clamp(15px,2.5vw,20px);margin-bottom:10px}
-.sc-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:left}
-.sc-col{border:2px solid #81c784;border-radius:14px;padding:8px 10px;font-size:clamp(12px,2vw,16px);background:#fafffa;transition:opacity .2s}
-.sc-col h3{margin:2px 0;text-align:center;font-size:clamp(14px,2.4vw,19px)}
-.sc-ico{text-align:center;font-size:clamp(22px,4vw,32px)}
-.sc-ex{text-align:center;color:#5b6b80;border-bottom:1px dashed #a5d6a7;padding-bottom:6px;margin-bottom:4px}
-.sc-col ul{margin:4px 0 0;padding-left:18px}
-.sc-col li{margin:3px 0}
+.sc-top{display:inline-block;color:#2e7d32;font-weight:bold;font-size:clamp(17px,3vw,24px);margin-bottom:10px}
+.sc-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sc-col{--c:#888;border:3px solid var(--c);border-radius:16px;overflow:hidden;background:#fff;font-size:clamp(12px,2vw,16px);transition:opacity .2s;display:flex;flex-direction:column}
+.sc-col.solid{--c:var(--solid);--bg:#fdf0e8}.sc-col.liquid{--c:var(--liquid);--bg:#eaf4fc}.sc-col.gas{--c:var(--gas);--bg:#ebf6ee}
+.sc-head{background:var(--c);color:#fff;font-weight:bold;font-size:clamp(15px,2.8vw,22px);padding:6px 4px}
+.sc-pics{background:var(--bg);padding:4px 0;display:flex;justify-content:center}
+.sc-pics svg{width:clamp(30px,7vw,58px);height:clamp(30px,7vw,58px)}
+.sc-row{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:5px 8px;border-bottom:1px solid #eee;text-align:left}
+.sc-row b{font-size:clamp(16px,2.8vw,22px)}
+.sc-note{padding:6px 8px 2px;line-height:1.35;color:#46566e}
+.chips{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;padding:2px 6px 8px}
+.chips span{background:var(--bg);border:1px solid var(--c);border-radius:10px;padding:2px 7px;font-size:.92em;color:#5b6b80}
+.chips span b{color:var(--c)}
 .sc-cols.focus .sc-col{opacity:.4}
-.sc-cols.focus .sc-col.active{opacity:1;border-width:4px;border-color:#ffb300;background:#fffdf3;box-shadow:0 0 0 4px #ffe08288}
+.sc-cols.focus .sc-col.active{opacity:1;box-shadow:0 0 0 5px #ffd54f;transform:scale(1.03)}
 .btn{border:none;border-radius:16px;padding:12px 26px;font-size:clamp(18px,3vw,24px);font-weight:bold;cursor:pointer;color:#fff;
   background:#43a047;box-shadow:0 5px 0 #2e7d32;margin-top:10px;font-family:inherit}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #2e7d32}
@@ -94,6 +103,12 @@ main{flex:1;width:100%;max-width:920px;display:flex;flex-direction:column;align-
 <div class="progress"><div id="bar"></div></div>
 
 <main>
+  <div class="def">
+    <div class="def-h">🔎 Co to jest materia?</div>
+    <b>Materia</b> to wszystko, co można <b>zważyć</b> i co <b>zajmuje miejsce</b>.<br>
+    Występuje w trzech stanach skupienia: <span class="c-s">stałym</span>, <span class="c-l">ciekłym</span> i <span class="c-g">gazowym</span>.
+    <a href="#" class="more" id="moreLink">Dowiedz się więcej ›</a>
+  </div>
   <div class="question" id="question"></div>
   <div class="stage" id="stage">
     <div class="toast" id="toast"></div>
@@ -119,35 +134,29 @@ main{flex:1;width:100%;max-width:920px;display:flex;flex-direction:column;align-
 <div class="modal hidden" id="schemeModal">
   <div class="modal-box">
     <div class="msg" id="schemeMsg"></div>
-    <p class="sc-def"><b>Materią</b> nazywamy wszystko, co można zważyć i co zajmuje określoną ilość miejsca.</p>
     <div class="sc-top">Trzy stany skupienia materii</div>
     <div class="sc-cols" id="scCols">
-      <div class="sc-col" data-state="solid">
-        <div class="sc-ico">❄️</div><h3>stan stały</h3>
-        <div class="sc-ex">Przykłady: lód, szkło, metale, kamień.</div>
-        <ul>
-          <li>Ciała stałe mają <b>określony kształt</b>.</li>
-          <li>Są <b>nieściśliwe</b>.</li>
-          <li>Ciała stałe mogą być:<br>– <b>twarde</b> (np. drewno),<br>– <b>plastyczne</b> (np. plastelina),<br>– <b>sprężyste</b> (np. gumka),<br>– <b>kruche</b> (np. cegła).</li>
-        </ul>
+      <div class="sc-col solid" data-state="solid">
+        <div class="sc-head">🧊 Ciało stałe</div>
+        <div class="sc-pics" data-pics="ice,brick,nail"></div>
+        <div class="sc-row"><span>📐 Własny kształt?</span><b>✅</b></div>
+        <div class="sc-row"><span>🤏 Da się ścisnąć?</span><b>❌</b></div>
+        <div class="sc-note">Może być:</div>
+        <div class="chips"><span><b>twarde</b> drewno</span><span><b>plastyczne</b> plastelina</span><span><b>sprężyste</b> gumka</span><span><b>kruche</b> cegła</span></div>
       </div>
-      <div class="sc-col" data-state="liquid">
-        <div class="sc-ico">💧</div><h3>stan ciekły</h3>
-        <div class="sc-ex">Przykłady: woda, mleko, olej, sok.</div>
-        <ul>
-          <li>Ciecze zawsze <b>przyjmują kształt naczynia</b>, w którym się znajdują.</li>
-          <li>Są <b>nieściśliwe</b>.</li>
-          <li>Gdy przelejemy ciecz do innego naczynia, to jej <b>ilość się nie zmieni</b>.</li>
-        </ul>
+      <div class="sc-col liquid" data-state="liquid">
+        <div class="sc-head">💧 Ciecz</div>
+        <div class="sc-pics" data-pics="water,milk,oil"></div>
+        <div class="sc-row"><span>📐 Własny kształt?</span><b>❌</b></div>
+        <div class="sc-row"><span>🤏 Da się ścisnąć?</span><b>❌</b></div>
+        <div class="sc-note">Przyjmuje <b>kształt naczynia</b>.<br>Po przelaniu jest jej <b>tyle samo</b>.</div>
       </div>
-      <div class="sc-col" data-state="gas">
-        <div class="sc-ico">♨️</div><h3>stan gazowy</h3>
-        <div class="sc-ex">Przykłady: para wodna, powietrze.</div>
-        <ul>
-          <li>Gazy <b>nie mają określonego kształtu</b>.</li>
-          <li>Są <b>ściśliwe</b>.</li>
-          <li>Wypełniają <b>całą dostępną przestrzeń</b>. Ta sama ilość gazu może wypełnić mały balon i pokój.</li>
-        </ul>
+      <div class="sc-col gas" data-state="gas">
+        <div class="sc-head">🎈 Gaz</div>
+        <div class="sc-pics" data-pics="balloonG,kettle,burner"></div>
+        <div class="sc-row"><span>📐 Własny kształt?</span><b>❌</b></div>
+        <div class="sc-row"><span>🤏 Da się ścisnąć?</span><b>✅</b></div>
+        <div class="sc-note">Wypełnia <b>całą przestrzeń</b>.<br>Ta sama ilość: mały balon albo cały pokój.</div>
       </div>
     </div>
     <button class="btn" id="schemeBtn">Rozumiem 👍</button>
@@ -390,6 +399,7 @@ function answer(state){
 }
 
 /* ---------- Ściąga (schemat) ---------- */
+document.querySelectorAll('.sc-pics').forEach(d=>d.innerHTML=d.dataset.pics.split(',').map(k=>PICS[k]).join(''));
 let schemeMode='info';
 function openScheme(mode,msg,state){
   schemeMode=mode;
@@ -401,7 +411,9 @@ function openScheme(mode,msg,state){
   $('schemeModal').classList.remove('hidden');
   $('schemeModal').querySelector('.modal-box').scrollTop=0;
 }
-$('infoBtn').addEventListener('click',()=>{if(schemeMode==='mistake'&&!$('schemeModal').classList.contains('hidden'))return;openScheme('info');});
+const openInfo=e=>{if(e)e.preventDefault();if(schemeMode==='mistake'&&!$('schemeModal').classList.contains('hidden'))return;openScheme('info');};
+$('infoBtn').addEventListener('click',openInfo);
+$('moreLink').addEventListener('click',openInfo);
 $('schemeBtn').addEventListener('click',()=>{
   $('schemeModal').classList.add('hidden');
   if(schemeMode!=='mistake')return;
