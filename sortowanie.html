@@ -13,7 +13,7 @@ body{font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;background:linear-gr
 header{width:100%;max-width:920px;display:flex;align-items:center;justify-content:space-between;padding:10px 16px 6px}
 h1{font-size:clamp(18px,3.4vw,28px);margin:0;color:#2e7d32}
 .top-right{display:flex;gap:10px;align-items:center;font-size:20px;font-weight:bold}
-.iconbtn{border:none;background:#fff;border-radius:12px;padding:6px 10px;font-size:20px;cursor:pointer;box-shadow:0 2px 0 #0002}
+.iconbtn{text-decoration:none;border:none;background:#fff;border-radius:12px;padding:6px 10px;font-size:20px;cursor:pointer;box-shadow:0 2px 0 #0002}
 .progress{width:min(920px,94%);height:12px;background:#dbe6d3;border-radius:8px;overflow:hidden;flex-shrink:0}
 .progress>div{height:100%;width:0;background:#66bb6a;transition:width .4s}
 main{flex:1;width:100%;max-width:920px;display:flex;flex-direction:column;align-items:center;padding:8px 12px 16px;min-height:0}
@@ -115,6 +115,7 @@ main{flex:1;width:100%;max-width:920px;display:flex;flex-direction:column;align-
 <header>
   <h1>Stały, ciekły czy gazowy?</h1>
   <div class="top-right">
+    <a class="iconbtn" href="index.html" title="Menu">🏠</a>
     <span id="score">⭐ 0</span>
     <button class="iconbtn" id="infoBtn" title="Ściąga">ℹ️</button>
     <button class="iconbtn" id="soundBtn" title="Dźwięk">🔊</button>

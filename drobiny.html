@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Gdzie są drobiny?</title>
+<style>
+:root{--solid:#d9692f;--liquid:#2f8fdc;--gas:#3f9e63;--ink:#24324a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;background:linear-gradient(#e6f4ff,#f1f8ea);color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;user-select:none;-webkit-user-select:none;overflow:hidden;height:100dvh}
+header{width:100%;max-width:920px;display:flex;align-items:center;justify-content:space-between;padding:10px 16px 6px}
+h1{font-size:clamp(18px,3.4vw,28px);margin:0;color:#2e7d32}
+.top-right{display:flex;gap:10px;align-items:center;font-size:20px;font-weight:bold}
+.iconbtn{text-decoration:none;border:none;background:#fff;border-radius:12px;padding:6px 10px;font-size:20px;cursor:pointer;box-shadow:0 2px 0 #0002}
+.progress{width:min(920px,94%);height:12px;background:#dbe6d3;border-radius:8px;overflow:hidden;flex-shrink:0}
+.progress>div{height:100%;width:0;background:#66bb6a;transition:width .4s}
+main{flex:1;width:100%;max-width:920px;display:flex;flex-direction:column;align-items:center;padding:8px 12px 16px;min-height:0}
+.question{font-size:clamp(16px,2.6vw,22px);margin:6px 0 4px;text-align:center;font-weight:bold;color:#46566e}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:190px;position:relative}
+.card{width:min(320px,80vw);min-height:180px;background:#fff;border-radius:22px;box-shadow:0 6px 0 #0001,0 10px 24px #0002;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 16px 16px;text-align:center;
+  cursor:grab;touch-action:none;position:relative;z-index:5}
+.card.dragging{cursor:grabbing;box-shadow:0 16px 34px #0003;z-index:20}
+.card .kind{position:absolute;top:9px;left:14px;font-size:12px;color:#8a97a8;letter-spacing:1px;font-weight:bold}
+.card .desc{font-size:clamp(18px,3vw,22px);line-height:1.3}
+.card svg{width:clamp(120px,24vw,160px);height:clamp(120px,24vw,160px);pointer-events:none}
+.card .ex-ico{font-size:clamp(38px,7vw,52px);line-height:1.1;margin-bottom:4px}
+.pop{animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-14px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(6px)}}
+.bins{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;flex-shrink:0}
+.bin{position:relative;border:4px dashed;border-radius:22px;padding:12px 6px;text-align:center;font-size:clamp(16px,2.8vw,23px);font-weight:bold;
+  background:#ffffffaa;cursor:pointer;transition:transform .15s,background .15s;min-height:clamp(100px,18vh,140px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.bin .ico{font-size:clamp(30px,6vw,46px);line-height:1.1}
+.bin small{font-weight:normal;font-size:clamp(12px,2vw,15px);opacity:.85}
+.bin.solid{border-color:var(--solid);color:var(--solid)}
+.bin.liquid{border-color:var(--liquid);color:var(--liquid)}
+.bin.gas{border-color:var(--gas);color:var(--gas)}
+.bin.hover{transform:scale(1.07);background:#fff;border-style:solid}
+.bin.hint{animation:pulse .8s infinite;background:#fff;border-style:solid}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.bin .count{position:absolute;top:-12px;right:-8px;min-width:32px;height:32px;border-radius:16px;color:#fff;font-size:17px;
+  display:flex;align-items:center;justify-content:center;padding:0 6px;box-shadow:0 2px 0 #0002}
+.bin.solid .count{background:var(--solid)} .bin.liquid .count{background:var(--liquid)} .bin.gas .count{background:var(--gas)}
+.bump{animation:bump .35s}
+@keyframes bump{50%{transform:scale(1.15)}}
+.toast{position:absolute;top:4px;left:50%;transform:translateX(-50%);font-size:clamp(22px,4vw,32px);font-weight:bold;color:#2e7d32;
+  opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;white-space:nowrap}
+.toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:#24324a99;display:flex;align-items:center;justify-content:center;z-index:90;padding:10px}
+.modal.hidden{display:none}
+.modal-box{background:#fff;border-radius:22px;max-width:900px;width:100%;max-height:96dvh;overflow:auto;padding:16px;text-align:center;box-shadow:0 12px 40px #0004}
+.msg{background:#fff8e1;border:3px solid #ffb300;border-radius:16px;padding:10px 14px;margin-bottom:12px;font-size:clamp(16px,2.6vw,21px)}
+.msg:empty{display:none}
+.msg b.ans{font-size:1.2em}
+.sc-top{display:inline-block;color:#2e7d32;font-weight:bold;font-size:clamp(17px,3vw,24px);margin-bottom:10px}
+.sc-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sc-col{--c:#888;border:3px solid var(--c);border-radius:16px;overflow:hidden;background:#fff;font-size:clamp(12px,2vw,16px);transition:opacity .2s,transform .2s;display:flex;flex-direction:column}
+.sc-col.solid{--c:var(--solid);--bg:#fdf0e8}.sc-col.liquid{--c:var(--liquid);--bg:#eaf4fc}.sc-col.gas{--c:var(--gas);--bg:#ebf6ee}
+.sc-head{background:var(--c);color:#fff;font-weight:bold;font-size:clamp(15px,2.8vw,22px);padding:6px 4px}
+.sc-jar{background:var(--bg);padding:4px 0}
+.sc-jar svg{width:clamp(60px,12vw,90px);height:clamp(60px,12vw,90px)}
+.sc-row{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:5px 8px;border-bottom:1px solid #eee;text-align:left}
+.sc-row b{font-size:clamp(16px,2.8vw,22px)}
+.sc-note{padding:6px 8px 8px;line-height:1.35;color:#46566e}
+.focus .sc-col{opacity:.4}
+.focus .sc-col.active{opacity:1;box-shadow:0 0 0 5px #ffd54f;transform:scale(1.03)}
+/* telefon: jedna tabela zamiast trzech kolumn */
+.pt,.pt-notes{display:none}
+@media (max-width:600px){
+  .sc-cols{display:none}
+  .pt{display:table;width:100%;border-collapse:separate;border-spacing:3px 0;font-size:14px}
+  .pt th{color:#fff;border-radius:12px 12px 0 0;padding:5px 2px;font-size:14px;line-height:1.2;width:22%}
+  .pt th.corner{width:auto}
+  .pt th.solid{background:var(--solid)}.pt th.liquid{background:var(--liquid)}.pt th.gas{background:var(--gas)}
+  .pt td{padding:6px 2px;text-align:center;border-bottom:1px solid #fff;font-size:20px}
+  .pt td[data-state=solid]{background:#fdf0e8}.pt td[data-state=liquid]{background:#eaf4fc}.pt td[data-state=gas]{background:#ebf6ee}
+  .pt td.q{text-align:left;font-size:13px;padding-right:4px;color:#46566e}
+  .pt .sc-jar{background:none;padding:0}
+  .pt .sc-jar svg{width:56px;height:56px}
+  .pt-notes{display:block;text-align:left;font-size:14px;margin-top:8px;color:#46566e}
+  .pt-notes div{border-left:5px solid;border-radius:8px;padding:5px 8px;margin:4px 0;line-height:1.35}
+  .pt-notes .solid{border-color:var(--solid);background:#fdf0e8}.pt-notes .liquid{border-color:var(--liquid);background:#eaf4fc}.pt-notes .gas{border-color:var(--gas);background:#ebf6ee}
+  .focus .pt [data-state],.focus .pt-notes [data-state]{opacity:.3}
+  .focus .pt .active,.focus .pt-notes .active{opacity:1}
+  .focus .pt-notes .active{box-shadow:0 0 0 3px #ffd54f}
+}
+.def{width:min(640px,100%);background:#fffdf3;border:3px solid #ffd54f;border-radius:18px;padding:8px 14px;margin:6px 0 2px;
+  text-align:center;font-size:clamp(14px,2.3vw,18px);line-height:1.4;flex-shrink:0}
+.def-h{font-weight:bold;color:#e08a00;font-size:clamp(15px,2.5vw,20px);margin-bottom:2px}
+.more{display:inline-block;margin-left:6px;color:#1e63c8;font-weight:bold;text-decoration:underline;cursor:pointer}
+.sc-short{margin:10px 0 0;font-size:clamp(14px,2.3vw,18px);background:#e8f5e9;border-radius:12px;padding:8px 12px}
+.btn{border:none;border-radius:16px;padding:12px 26px;font-size:clamp(18px,3vw,24px);font-weight:bold;cursor:pointer;color:#fff;
+  background:#43a047;box-shadow:0 5px 0 #2e7d32;margin-top:10px;font-family:inherit}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #2e7d32}
+.overlay{position:fixed;inset:0;background:#e6f4ffee;display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.overlay.hidden{display:none}
+.panel{background:#fff;border-radius:26px;padding:26px 24px;max-width:520px;width:100%;text-align:center;box-shadow:0 12px 40px #0002}
+.panel h2{margin:0 0 6px;color:#2e7d32;font-size:clamp(24px,5vw,34px)}
+.panel p{font-size:clamp(16px,2.8vw,20px);line-height:1.4;margin:10px 0}
+.panel .jars svg{width:76px;height:76px;margin:0 4px}
+.stars{font-size:56px;letter-spacing:6px}
+.stars .off{filter:grayscale(1);opacity:.3}
+</style>
+</head>
+<body>
+<header>
+  <h1>Gdzie są drobiny?</h1>
+  <div class="top-right">
+    <a class="iconbtn" href="index.html" title="Menu">🏠</a>
+    <span id="score">⭐ 0</span>
+    <button class="iconbtn" id="infoBtn" title="Ściąga">ℹ️</button>
+    <button class="iconbtn" id="soundBtn" title="Dźwięk">🔊</button>
+  </div>
+</header>
+<div class="progress"><div id="bar"></div></div>
+
+<main>
+  <div class="def">
+    <div class="def-h">🔎 Co to są drobiny?</div>
+    Materia jest zbudowana z bardzo małych, niewidocznych ziarenek – <b>drobin</b>.<br>
+    W ciałach stałych, cieczach i gazach drobiny są ułożone <b>inaczej</b>.
+    <a href="#" class="more" id="moreLink">Dowiedz się więcej ›</a>
+  </div>
+  <div class="question" id="question"></div>
+  <div class="stage" id="stage">
+    <div class="toast" id="toast"></div>
+  </div>
+  <div class="bins">
+    <div class="bin solid" data-state="solid"><span class="count">0</span><span class="ico">🧊</span>Ciało stałe<small>drobiny ciał stałych</small></div>
+    <div class="bin liquid" data-state="liquid"><span class="count">0</span><span class="ico">💧</span>Ciecz<small>drobiny cieczy</small></div>
+    <div class="bin gas" data-state="gas"><span class="count">0</span><span class="ico">🎈</span>Gaz<small>drobiny gazów</small></div>
+  </div>
+</main>
+
+<div class="overlay" id="startScreen">
+  <div class="panel">
+    <h2>Gdzie są drobiny?</h2>
+    <div class="jars" id="startJars"></div>
+    <p>Materia jest zbudowana z <b>drobin</b>.<br>W ciałach stałych, cieczach i gazach drobiny są ułożone inaczej.</p>
+    <p>Przeciągnij kartę do właściwego pudełka<br>albo kliknij pudełko.</p>
+    <p style="font-size:15px;color:#6b7a8f">15 kart: drobiny, zdania i przykłady.<br>Przycisk ℹ️ pokazuje ściągę.</p>
+    <button class="btn" id="startBtn">Start ▶</button>
+  </div>
+</div>
+
+<div class="modal hidden" id="schemeModal">
+  <div class="modal-box">
+    <div class="msg" id="schemeMsg"></div>
+    <div class="sc-top">Ułożenie drobin</div>
+    <div class="sc-cols" id="scCols">
+      <div class="sc-col solid" data-state="solid">
+        <div class="sc-head">🧊 Ciało stałe</div>
+        <div class="sc-jar" data-jar="solid"></div>
+        <div class="sc-row"><span>📏 Blisko siebie?</span><b>✅</b></div>
+        <div class="sc-row"><span>🔗 Silnie związane?</span><b>✅</b></div>
+        <div class="sc-row"><span>🏃 Swobodnie się poruszają?</span><b>❌</b></div>
+        <div class="sc-row"><span>🤏 Da się ścisnąć?</span><b>❌</b></div>
+        <div class="sc-note">Drobiny tylko <b>drgają</b> – nie zmieniają miejsca.</div>
+      </div>
+      <div class="sc-col liquid" data-state="liquid">
+        <div class="sc-head">💧 Ciecz</div>
+        <div class="sc-jar" data-jar="liquid"></div>
+        <div class="sc-row"><span>📏 Blisko siebie?</span><b>✅</b></div>
+        <div class="sc-row"><span>🔗 Silnie związane?</span><b>❌</b></div>
+        <div class="sc-row"><span>🏃 Swobodnie się poruszają?</span><b>✅</b></div>
+        <div class="sc-row"><span>🤏 Da się ścisnąć?</span><b>❌</b></div>
+        <div class="sc-note">Drobiny są <b>słabo związane</b> i się <b>przesuwają</b>.</div>
+      </div>
+      <div class="sc-col gas" data-state="gas">
+        <div class="sc-head">🎈 Gaz</div>
+        <div class="sc-jar" data-jar="gas"></div>
+        <div class="sc-row"><span>📏 Blisko siebie?</span><b>❌</b></div>
+        <div class="sc-row"><span>🔗 Silnie związane?</span><b>❌</b></div>
+        <div class="sc-row"><span>🏃 Swobodnie się poruszają?</span><b>✅</b></div>
+        <div class="sc-row"><span>🤏 Da się ścisnąć?</span><b>✅</b></div>
+        <div class="sc-note">Drobiny <b>nie są związane</b> i zajmują <b>całą przestrzeń</b>.</div>
+      </div>
+    </div>
+    <!-- wersja na telefon: jedna tabela -->
+    <table class="pt">
+      <tr><th class="corner"></th><th class="solid" data-state="solid">🧊<br>Ciało stałe</th><th class="liquid" data-state="liquid">💧<br>Ciecz</th><th class="gas" data-state="gas">🎈<br>Gaz</th></tr>
+      <tr><td></td><td data-state="solid"><div class="sc-jar" data-jar="solid"></div></td><td data-state="liquid"><div class="sc-jar" data-jar="liquid"></div></td><td data-state="gas"><div class="sc-jar" data-jar="gas"></div></td></tr>
+      <tr><td class="q">📏 Blisko siebie?</td><td data-state="solid">✅</td><td data-state="liquid">✅</td><td data-state="gas">❌</td></tr>
+      <tr><td class="q">🔗 Silnie związane?</td><td data-state="solid">✅</td><td data-state="liquid">❌</td><td data-state="gas">❌</td></tr>
+      <tr><td class="q">🏃 Swobodnie się poruszają?</td><td data-state="solid">❌</td><td data-state="liquid">✅</td><td data-state="gas">✅</td></tr>
+      <tr><td class="q">🤏 Da się ścisnąć?</td><td data-state="solid">❌</td><td data-state="liquid">❌</td><td data-state="gas">✅</td></tr>
+    </table>
+    <div class="pt-notes">
+      <div class="solid" data-state="solid">🧊 Drobiny tylko <b>drgają</b> – nie zmieniają miejsca.</div>
+      <div class="liquid" data-state="liquid">💧 Drobiny są <b>słabo związane</b> i się <b>przesuwają</b>.</div>
+      <div class="gas" data-state="gas">🎈 Drobiny <b>nie są związane</b> i zajmują <b>całą przestrzeń</b>.</div>
+    </div>
+    <div class="sc-short">Gazy są <b>ściśliwe</b>. Ciecze i ciała stałe są <b>nieściśliwe</b>.</div>
+    <button class="btn" id="schemeBtn">Rozumiem 👍</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="endScreen">
+  <div class="panel">
+    <h2 id="endTitle">Brawo!</h2>
+    <div class="stars" id="stars"></div>
+    <p id="endText"></p>
+    <button class="btn" id="againBtn">Zagraj jeszcze raz 🔄</button>
+  </div>
+</div>
+
+<script>
+/* ---------- Drobiny w naczyniu (SVG + animacja) ---------- */
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const f=n=>n.toFixed(1);
+function jar(inner){
+  return `<svg viewBox="0 0 100 100"><line x1="16" y1="10" x2="84" y2="10" stroke="#9aa5b1" stroke-width="4" stroke-linecap="round"/>`+
+    `<path d="M20 16 V88 Q20 94 26 94 H74 Q80 94 80 88 V16" fill="#f4faff" stroke="#3f8ee0" stroke-width="3"/>${inner}</svg>`;
+}
+// ciało stałe: równa kratka, drobiny tylko drgają
+function solidJar(c){
+  let s='';
+  for(let r=0;r<4;r++)for(let k=0;k<5;k++){
+    const x=29+k*10.5,y=86-r*10.5,d=rnd(.18,.3);
+    s+=`<circle cx="${x}" cy="${f(y)}" r="5" fill="${c}"><animateTransform attributeName="transform" type="translate" values="0 0;.9 -.7;-.8 .6;.6 .8;0 0" dur="${f(d)}s" repeatCount="indefinite"/></circle>`;
+  }
+  return jar(s);
+}
+// ciecz: blisko siebie, ale się przesuwają
+function liquidJar(c){
+  let s='';const pts=[];
+  for(let r=0;r<4;r++)for(let k=0;k<5;k++){if((r===3&&(k===0||k===3)))continue;pts.push([28+k*11+rnd(-1.5,1.5),86-r*11+rnd(-1.5,1.5)]);}
+  pts.forEach(([x,y])=>{
+    const v=[0,1,2,3].map(()=>`${f(rnd(-4,4))} ${f(rnd(-3.5,3.5))}`);
+    s+=`<circle cx="${f(x)}" cy="${f(y)}" r="5" fill="${c}"><animateTransform attributeName="transform" type="translate" values="0 0;${v.join(';')};0 0" dur="${f(rnd(2.5,4))}s" repeatCount="indefinite"/></circle>`;
+  });
+  return jar(s);
+}
+// gaz: daleko od siebie, latają po całym naczyniu
+function gasJar(c){
+  let s='';
+  for(let i=0;i<6;i++){
+    const xs=[],ys=[];
+    for(let j=0;j<5;j++){xs.push(f(rnd(28,72)));ys.push(f(rnd(22,86)));}
+    xs.push(xs[0]);ys.push(ys[0]);const d=f(rnd(5,8));
+    s+=`<circle r="5" fill="${c}" cx="${xs[0]}" cy="${ys[0]}"><animate attributeName="cx" values="${xs.join(';')}" dur="${d}s" repeatCount="indefinite"/><animate attributeName="cy" values="${ys.join(';')}" dur="${d}s" repeatCount="indefinite"/></circle>`;
+  }
+  return jar(s);
+}
+const JARS={solid:solidJar,liquid:liquidJar,gas:gasJar};
+const COLORS=['#3f8ee0','#a0523d','#d84a7a'];
+
+/* ---------- Karty ---------- */
+const STATES={
+  solid:{name:'Ciało stałe',rule:'W ciałach stałych drobiny są bardzo blisko siebie, są silnie związane i tylko drgają.'},
+  liquid:{name:'Ciecz',rule:'W cieczach drobiny są blisko siebie, ale mogą się swobodnie przemieszczać.'},
+  gas:{name:'Gaz',rule:'W gazach drobiny są daleko od siebie i swobodnie się poruszają.'}
+};
+const S='solid',L='liquid',G='gas';
+const ITEMS=[
+  // animacje drobin
+  {t:'anim',v:S,c:0,a:S,why:'Drobiny ułożone w równej kratce, które tylko drgają – to ciało stałe.'},
+  {t:'anim',v:S,c:1,a:S,why:'Drobiny ułożone w równej kratce, które tylko drgają – to ciało stałe.'},
+  {t:'anim',v:L,c:0,a:L,why:'Drobiny blisko siebie, które się przesuwają – to ciecz.'},
+  {t:'anim',v:L,c:2,a:L,why:'Drobiny blisko siebie, które się przesuwają – to ciecz.'},
+  {t:'anim',v:G,c:0,a:G,why:'Drobiny daleko od siebie, które latają po całym naczyniu – to gaz.'},
+  {t:'anim',v:G,c:2,a:G,why:'Drobiny daleko od siebie, które latają po całym naczyniu – to gaz.'},
+  // zdania – ciała stałe
+  {t:'desc',v:'Drobiny są ułożone bardzo blisko siebie i są silnie ze sobą związane.',a:S},
+  {t:'desc',v:'Drobiny nie mogą się swobodnie poruszać – jedynie drgają.',a:S},
+  {t:'desc',v:'Drobiny nie zmieniają swojego położenia.',a:S},
+  {t:'desc',v:'Wokół drobin nie ma wolnych przestrzeni.',a:S,why:'W ciele stałym drobiny są bardzo blisko – nie ma wokół nich wolnych przestrzeni.'},
+  {t:'desc',v:'Drobiny są silnie związane, dlatego ma określony kształt.',a:S},
+  // zdania – ciecze
+  {t:'desc',v:'Drobiny są blisko siebie, ale nie są związane tak silnie jak w ciałach stałych.',a:L},
+  {t:'desc',v:'Drobiny są blisko siebie i mogą się swobodnie przemieszczać.',a:L},
+  {t:'desc',v:'Drobiny są słabo ze sobą związane.',a:L,why:'W cieczach drobiny są słabo związane. W ciałach stałych – silnie, a w gazach wcale.'},
+  {t:'desc',v:'Wokół drobin jest bardzo mało wolnych przestrzeni.',a:L,why:'W cieczy drobiny są bliżej siebie niż w gazie – wokół nich jest bardzo mało wolnych przestrzeni.'},
+  {t:'desc',v:'Drobiny mogą się przemieszczać, ale nie da się tego ścisnąć.',a:L,why:'Ciecz jest nieściśliwa, choć jej drobiny się poruszają.'},
+  // zdania – gazy
+  {t:'desc',v:'Drobiny znajdują się daleko od siebie.',a:G},
+  {t:'desc',v:'Drobiny nie są ze sobą związane.',a:G},
+  {t:'desc',v:'Między drobinami jest dużo wolnych przestrzeni – dlatego można to ścisnąć.',a:G,why:'Gaz jest ściśliwy, bo między jego drobinami jest dużo wolnego miejsca.'},
+  {t:'desc',v:'Drobiny zajmują całą dostępną przestrzeń.',a:G},
+  {t:'desc',v:'Drobiny są daleko od siebie i swobodnie się poruszają.',a:G},
+  // przykłady – ciała stałe
+  {t:'ex',i:'🪵',v:'Kawałka drewna nie da się ścisnąć w dłoni.',a:S,why:'Drewno to ciało stałe – jego drobiny są bardzo blisko siebie.'},
+  {t:'ex',i:'🧱',v:'Cegła ma określony kształt – jej drobiny trzymają się mocno.',a:S},
+  {t:'ex',i:'🪨',v:'Drobiny kamienia tylko delikatnie drgają.',a:S},
+  {t:'ex',i:'🧊',v:'Kostka lodu nie zmienia kształtu w pudełku.',a:S,why:'Lód to ciało stałe – jego drobiny nie zmieniają położenia.'},
+  // przykłady – ciecze
+  {t:'ex',i:'🧃',v:'Sok z malin sam miesza się z wodą.',a:L,why:'Drobiny soku i wody ciągle się poruszają, dlatego same się mieszają.'},
+  {t:'ex',i:'💉',v:'Wody w zatkanej strzykawce nie da się ścisnąć.',a:L,why:'Woda to ciecz – jej drobiny są blisko siebie, dlatego jest nieściśliwa.'},
+  {t:'ex',i:'🫐',v:'Kropla soku z jagód powoli barwi całą wodę w szklance.',a:L,why:'Drobiny soku powoli przemieszczają się między drobinami wody.'},
+  {t:'ex',i:'🥛',v:'Mleko przelane do kubka ma kształt kubka.',a:L,why:'Drobiny cieczy mogą się przemieszczać, dlatego ciecz przyjmuje kształt naczynia.'},
+  // przykłady – gazy
+  {t:'ex',i:'🌸',v:'Zapach perfum rozchodzi się po całym pokoju.',a:G,why:'Drobiny perfum – już jako gaz – mieszają się z drobinami powietrza.'},
+  {t:'ex',i:'🍰',v:'W swoim pokoju czujesz zapach ciasta z kuchni.',a:G,why:'Drobiny zapachu są w powietrzu i swobodnie się poruszają – aż do Twojego nosa.'},
+  {t:'ex',i:'💉',v:'Powietrze w zatkanej strzykawce można ścisnąć.',a:G,why:'Powietrze to gaz – między jego drobinami jest dużo wolnych przestrzeni.'},
+  {t:'ex',i:'💐',v:'Czujesz zapach kwiatów, choć nie widzisz drobin.',a:G,why:'Drobiny zapachu w powietrzu (gaz) przenoszą zapach do Twojego nosa.'},
+  {t:'ex',i:'👟',v:'Zapach butów dotarł do nosa dziewczynki.',a:G,why:'Drobiny gazu poruszają się i rozchodzą po całym pomieszczeniu.'}
+];
+const QUESTIONS={anim:'Gdzie drobiny tak się zachowują?',desc:'Do czego pasuje to zdanie?',ex:'Drobiny czego tu działają?'};
+const KIND={anim:'DROBINY',desc:'ZDANIE',ex:'PRZYKŁAD'};
+const PRAISE=['Brawo!','Super!','Świetnie!','Dokładnie!','Tak jest!','Ekstra!'];
+const ROUND_SIZE=15;
+
+/* ---------- Dźwięk ---------- */
+let soundOn=true,actx=null;
+function beep(freqs,dur=.12,type='sine'){
+  if(!soundOn)return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    const t=actx.currentTime;
+    freqs.forEach((fq,i)=>{
+      const o=actx.createOscillator(),g=actx.createGain();
+      o.type=type;o.frequency.value=fq;
+      g.gain.setValueAtTime(.0001,t+i*dur);
+      g.gain.exponentialRampToValueAtTime(.22,t+i*dur+.02);
+      g.gain.exponentialRampToValueAtTime(.0001,t+(i+1)*dur);
+      o.connect(g).connect(actx.destination);o.start(t+i*dur);o.stop(t+(i+1)*dur+.03);
+    });
+  }catch(e){}
+}
+const sndGood=()=>beep([660,880]),sndBad=()=>beep([320,220],.16,'triangle'),sndWin=()=>beep([523,659,784,1046],.15);
+
+/* ---------- Logika ---------- */
+const $=id=>document.getElementById(id);
+const stage=$('stage'),bins=[...document.querySelectorAll('.bin')];
+let queue=[],current=null,cardEl=null,locked=false,firstTry=0,total=0,done=0,dx=0,dy=0;
+
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+function buildRound(){
+  const round=[],per=ROUND_SIZE/3; // 5 + 5 + 5
+  for(const st of [S,L,G]){
+    const pool=shuffle(ITEMS.filter(i=>i.a===st));
+    const picked=[];
+    for(const t of ['anim','desc','ex']){const it=pool.find(i=>i.t===t);if(it)picked.push(it);}
+    for(const it of pool){if(picked.length>=per)break;if(!picked.includes(it)&&it.t!=='anim')picked.push(it);}
+    round.push(...picked);
+  }
+  return shuffle(round).map(i=>({...i,retry:false}));
+}
+
+function startGame(){
+  queue=buildRound();total=queue.length;firstTry=0;done=0;
+  bins.forEach(b=>b.querySelector('.count').textContent='0');
+  $('score').textContent='⭐ 0';
+  $('startScreen').classList.add('hidden');$('endScreen').classList.add('hidden');
+  nextCard();
+}
+
+function nextCard(){
+  if(cardEl){cardEl.remove();cardEl=null;}
+  updateBar();
+  if(!queue.length){finish();return;}
+  current=queue.shift();locked=false;dx=dy=0;
+  $('question').textContent=QUESTIONS[current.t];
+  const el=document.createElement('div');
+  el.className='card pop';
+  let inner=`<span class="kind">${KIND[current.t]}${current.retry?' · jeszcze raz':''}</span>`;
+  if(current.t==='anim')inner+=JARS[current.v](COLORS[current.c]);
+  else if(current.t==='ex')inner+=`<div class="ex-ico">${current.i}</div><div class="desc">${current.v}</div>`;
+  else inner+=`<div class="desc">${current.v}</div>`;
+  el.innerHTML=inner;
+  el.addEventListener('animationend',()=>el.classList.remove('pop','shake'));
+  stage.appendChild(el);cardEl=el;
+  makeDraggable(el);
+}
+
+function updateBar(){
+  const left=queue.length+(current&&cardEl?1:0);
+  $('bar').style.width=(done/(done+left||1)*100)+'%';
+}
+
+function binAt(x,y){return bins.find(b=>{const r=b.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;});}
+function clearHover(){bins.forEach(b=>b.classList.remove('hover'));}
+
+function makeDraggable(el){
+  let sx=0,sy=0,drag=false;
+  el.addEventListener('pointerdown',e=>{
+    if(locked)return;
+    drag=true;sx=e.clientX;sy=e.clientY;
+    el.setPointerCapture(e.pointerId);el.classList.add('dragging');el.style.transition='none';
+  });
+  el.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    dx=e.clientX-sx;dy=e.clientY-sy;
+    el.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/25}deg)`;
+    clearHover();const b=binAt(e.clientX,e.clientY);if(b)b.classList.add('hover');
+  });
+  const end=e=>{
+    if(!drag)return;drag=false;el.classList.remove('dragging');clearHover();
+    const b=binAt(e.clientX,e.clientY);
+    if(b)answer(b.dataset.state);else snapBack();
+  };
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+}
+
+function snapBack(){
+  if(!cardEl)return;
+  cardEl.style.transition='transform .25s';cardEl.style.transform='';dx=dy=0;
+}
+
+function flyTo(state,cb){
+  const bin=bins.find(b=>b.dataset.state===state);
+  const r=cardEl.getBoundingClientRect(),br=bin.getBoundingClientRect();
+  const tx=dx+(br.left+br.width/2)-(r.left+r.width/2),ty=dy+(br.top+br.height/2)-(r.top+r.height/2);
+  cardEl.style.transition='transform .45s ease-in, opacity .45s';
+  cardEl.style.transform=`translate(${tx}px,${ty}px) scale(.15)`;cardEl.style.opacity='0';
+  setTimeout(()=>{
+    const c=bin.querySelector('.count');c.textContent=+c.textContent+1;
+    bin.classList.remove('bump');void bin.offsetWidth;bin.classList.add('bump');
+    done++;cb&&cb();
+  },450);
+}
+
+function toast(txt){
+  const t=$('toast');t.textContent=txt;t.classList.add('show');
+  clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),700);
+}
+
+function answer(state){
+  if(locked||!cardEl)return;
+  locked=true;
+  if(state===current.a){
+    sndGood();
+    if(!current.retry){firstTry++;$('score').textContent='⭐ '+firstTry;}
+    toast(PRAISE[Math.floor(Math.random()*PRAISE.length)]);
+    flyTo(state,()=>setTimeout(nextCard,120));
+  }else{
+    sndBad();
+    snapBack();
+    setTimeout(()=>{if(cardEl){cardEl.classList.remove('shake');void cardEl.offsetWidth;cardEl.classList.add('shake');}},260);
+    const label=current.t==='anim'?'Te drobiny':current.t==='desc'?'To zdanie':'Ten przykład';
+    const msg=`<div>Prawie! ${label} pasuje do: <b class="ans">${STATES[current.a].name}</b></div><div style="margin-top:6px">${current.why||STATES[current.a].rule}</div>`;
+    bins.find(b=>b.dataset.state===current.a).classList.add('hint');
+    setTimeout(()=>openScheme('mistake',msg,current.a),550);
+  }
+}
+
+/* ---------- Ściąga (schemat ze s. 112) ---------- */
+document.querySelectorAll('.sc-jar').forEach(d=>d.innerHTML=JARS[d.dataset.jar](COLORS[0]));
+$('startJars').innerHTML=solidJar(COLORS[0])+liquidJar(COLORS[0])+gasJar(COLORS[0]);
+let schemeMode='info';
+function openScheme(mode,msg,state){
+  schemeMode=mode;
+  $('schemeMsg').innerHTML=msg||'';
+  const box=$('schemeModal').querySelector('.modal-box');
+  box.classList.toggle('focus',!!state);
+  box.querySelectorAll('[data-state]').forEach(c=>c.classList.toggle('active',c.dataset.state===state));
+  $('schemeBtn').textContent=mode==='mistake'?'Rozumiem 👍':'Zamknij ✖';
+  $('schemeModal').classList.remove('hidden');
+  $('schemeModal').querySelector('.modal-box').scrollTop=0;
+}
+const openInfo=e=>{if(e)e.preventDefault();if(schemeMode==='mistake'&&!$('schemeModal').classList.contains('hidden'))return;openScheme('info');};
+$('infoBtn').addEventListener('click',openInfo);
+$('moreLink').addEventListener('click',openInfo);
+$('schemeBtn').addEventListener('click',()=>{
+  $('schemeModal').classList.add('hidden');
+  if(schemeMode!=='mistake')return;
+  schemeMode='info';
+  bins.forEach(b=>b.classList.remove('hint'));
+  const again={...current,retry:true};
+  const pos=Math.min(queue.length,2+Math.floor(Math.random()*3));
+  queue.splice(pos,0,again);
+  flyTo(current.a,()=>setTimeout(nextCard,120));
+});
+
+bins.forEach(b=>b.addEventListener('click',()=>answer(b.dataset.state)));
+
+function finish(){
+  sndWin();
+  current=null;
+  const ratio=firstTry/total;
+  const n=ratio>=.9?3:ratio>=.7?2:1;
+  $('stars').innerHTML=[1,2,3].map(i=>`<span class="${i<=n?'':'off'}">⭐</span>`).join('');
+  $('endTitle').textContent=n===3?'Brawo, znawco drobin!':n===2?'Bardzo dobrze!':'Dobra robota!';
+  $('endText').innerHTML=`Za pierwszym razem dobrze: <b>${firstTry} z ${total}</b>.`+(n<3?'<br>Spróbuj jeszcze raz, żeby zdobyć 3 gwiazdki!':'');
+  $('question').textContent='';
+  $('endScreen').classList.remove('hidden');
+}
+
+$('startBtn').addEventListener('click',startGame);
+$('againBtn').addEventListener('click',startGame);
+$('soundBtn').addEventListener('click',()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊':'🔇';});
+</script>
+</body>
+</html>
