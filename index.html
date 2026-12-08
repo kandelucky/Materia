@@ -2,94 +2,1518 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Materia – gry przyrodnicze</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Wyprawa przez materię</title>
 <style>
-:root{--solid:#d9692f;--liquid:#2f8fdc;--gas:#3f9e63;--ink:#24324a}
+:root{--solid:#d9692f;--liquid:#2f8fdc;--gas:#3f9e63;--ink:#24324a;--par:#3f9e63;--skr:#2f8fdc;--krz:#d9692f;--top:#8e5bd6}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100dvh;font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;background:linear-gradient(#e6f4ff,#f1f8ea);color:var(--ink);
-  display:flex;flex-direction:column;align-items:center;padding:20px 14px 30px}
-h1{margin:6px 0 2px;color:#2e7d32;font-size:clamp(28px,6vw,44px);text-align:center}
-.sub{margin:0 0 6px;font-size:clamp(16px,3vw,20px);color:#46566e;text-align:center}
-.icons{font-size:clamp(34px,7vw,48px);letter-spacing:8px;margin-bottom:14px}
-.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;width:100%;max-width:820px}
-.game{display:flex;flex-direction:column;background:#fff;border-radius:22px;text-decoration:none;color:inherit;overflow:hidden;
-  box-shadow:0 6px 0 #0001,0 10px 24px #0002;transition:transform .15s}
-.game:hover{transform:translateY(-4px)}
-.game:active{transform:translateY(2px)}
-.game .top{padding:16px;text-align:center;font-size:52px;line-height:1}
-.g1 .top{background:linear-gradient(90deg,#fdf0e8,#eaf4fc,#ebf6ee)}
-.g2 .top{background:#eaf4fc}
-.game .body{padding:12px 16px 16px;flex:1;display:flex;flex-direction:column}
-.lesson{font-size:13px;font-weight:bold;letter-spacing:1px;color:#8a97a8;text-transform:uppercase}
-.game h2{margin:4px 0 6px;font-size:clamp(20px,3.6vw,26px);color:#2e7d32}
-.game p{margin:0 0 12px;font-size:16px;line-height:1.35;color:#46566e;flex:1}
-.play{align-self:flex-start;background:#43a047;color:#fff;font-weight:bold;font-size:18px;border-radius:14px;padding:8px 20px;box-shadow:0 4px 0 #2e7d32}
-.g3 .top{background:#eaf4fc}
-.g4 .top{background:#ebf6ee}
-.gx .top{background:#fff6d6}
-.btns{display:flex;gap:8px;flex-wrap:wrap}
-a.play{text-decoration:none}
-.play.prt{background:#2f8fdc;box-shadow:0 4px 0 #1e63c8}
-.dots{display:inline-block;width:64px;height:52px}
+html,body{margin:0}
+body{min-height:100dvh;font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;background:linear-gradient(#e6f4ff,#f1f8ea);color:var(--ink)}
+body.lock{height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none}
+.hidden{display:none!important}
+.screen{display:none}
+.screen.on{display:flex;flex-direction:column;align-items:center}
+
+/* ---------- wspólne ---------- */
+header{width:100%;max-width:920px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px 6px}
+header h1{font-size:clamp(18px,3.4vw,28px);margin:0;color:#2e7d32}
+.top-right{display:flex;gap:10px;align-items:center;font-size:20px;font-weight:bold;white-space:nowrap}
+.iconbtn{border:none;background:#fff;border-radius:12px;padding:6px 10px;font-size:20px;cursor:pointer;box-shadow:0 2px 0 #0002;text-decoration:none;color:var(--ink);font-family:inherit}
+.btn{border:none;border-radius:16px;padding:12px 26px;font-size:clamp(18px,3vw,24px);font-weight:bold;cursor:pointer;color:#fff;
+  background:#43a047;box-shadow:0 5px 0 #2e7d32;margin-top:10px;font-family:inherit;text-decoration:none;display:inline-block}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #2e7d32}
+.btn.sec{background:#2f8fdc;box-shadow:0 5px 0 #1e63c8}
+.btn:disabled{background:#b0bec5;box-shadow:0 4px 0 #90a4ae;cursor:default;transform:none}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@keyframes pulse{50%{transform:scale(1.07)}}
+
+/* ---------- mapa ---------- */
+#map{padding:18px 14px 30px}
+.m-h1{margin:6px 0 2px;color:#2e7d32;font-size:clamp(28px,6vw,44px);text-align:center}
+.m-sub{margin:0 0 4px;font-size:clamp(16px,3vw,20px);color:#46566e;text-align:center}
+.m-icons{font-size:clamp(30px,6vw,42px);letter-spacing:8px}
+.m-total{background:#fff;border-radius:16px;padding:8px 20px;font-size:22px;box-shadow:0 3px 0 #0002;margin:8px 0 18px}
+.trail{width:100%;max-width:640px;position:relative;display:flex;flex-direction:column;gap:16px}
+.trail::before{content:'';position:absolute;left:43px;top:40px;bottom:40px;border-left:5px dashed #a5c8a0}
+.stn{position:relative;display:flex;align-items:center;gap:14px;background:#fff;border-radius:22px;padding:12px 14px;border:none;width:100%;
+  text-align:left;font:inherit;color:inherit;cursor:pointer;box-shadow:0 5px 0 #0001,0 8px 20px #0002;transition:transform .15s}
+.stn:not(.locked):hover{transform:translateY(-3px)}
+.stn:not(.locked):active{transform:translateY(2px)}
+.stn .badge{flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:var(--bg);border:4px solid var(--c);position:relative;z-index:1}
+.stn .badge svg{width:40px;height:34px}
+.stn .info{flex:1;min-width:0;display:flex;flex-direction:column}
+.stn .lesson{font-size:12px;font-weight:bold;letter-spacing:1px;color:#8a97a8;text-transform:uppercase}
+.stn .t{margin:2px 0 3px;font-size:clamp(18px,3.4vw,23px);color:#2e7d32;font-weight:bold}
+.stn .d{font-size:15px;color:#46566e;line-height:1.3}
+.stn .res{flex:none;text-align:center;font-weight:bold;font-size:15px;min-width:66px;color:#46566e}
+.stn .res .medal{font-size:32px;display:block;line-height:1.2}
+.stn.locked{cursor:default;opacity:.55;filter:grayscale(.85)}
+.stn.next{box-shadow:0 0 0 4px #ffd54f,0 8px 20px #0002}
+.stn.next .badge{animation:pulse 1.2s infinite}
+.s1{--c:#d9692f;--bg:#fdf0e8}.s2{--c:#3f8ee0;--bg:#eaf4fc}.s3{--c:#2f8fdc;--bg:#e3f2fd}.s4{--c:#3f9e63;--bg:#ebf6ee}.s5{--c:#e0a800;--bg:#fff6d6}
+.m-foot{margin-top:22px;display:flex;gap:12px;align-items:center}
+.m-foot .btn{margin:0;font-size:18px;padding:10px 20px}
+
+/* ---------- lekcja ---------- */
+#play.on{height:100dvh;overflow:hidden}
+.progress{width:min(920px,94%);height:12px;background:#dbe6d3;border-radius:8px;overflow:hidden;flex-shrink:0}
+.progress>div{height:100%;width:0;background:#66bb6a;transition:width .4s}
+.pmain{flex:1;width:100%;max-width:920px;display:flex;flex-direction:column;align-items:center;padding:8px 12px 16px;min-height:0}
+.def{width:min(640px,100%);background:#fffdf3;border:3px solid #ffd54f;border-radius:18px;padding:8px 14px;margin:6px 0 2px;
+  text-align:center;font-size:clamp(14px,2.3vw,18px);line-height:1.4;flex-shrink:0}
+.def-h{font-weight:bold;color:#e08a00;font-size:clamp(15px,2.5vw,20px);margin-bottom:2px}
+.more{display:inline-block;margin-left:6px;color:#1e63c8;font-weight:bold;text-decoration:underline;cursor:pointer}
+.c-s{color:var(--solid);font-weight:bold}.c-l{color:var(--liquid);font-weight:bold}.c-g{color:var(--gas);font-weight:bold}
+.part{font-size:13px;letter-spacing:1px;color:#8a97a8;font-weight:bold;margin-top:6px;min-height:16px}
+.question{font-size:clamp(16px,2.6vw,22px);margin:2px 0 4px;text-align:center;font-weight:bold;color:#46566e}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:0;position:relative}
+#play.binmode .stage{min-height:190px}
+.card{background:#fff;border-radius:22px;box-shadow:0 6px 0 #0001,0 10px 24px #0002;display:flex;align-items:center;justify-content:center;
+  text-align:center;position:relative;padding:14px 16px}
+.card .kind{position:absolute;top:9px;left:14px;font-size:12px;color:#8a97a8;letter-spacing:1px;font-weight:bold}
+.card.hask{padding-top:28px}
+.card.dc{width:min(320px,80vw);min-height:180px;flex-direction:column;padding:26px 16px 16px;cursor:grab;touch-action:none;z-index:5}
+.card.dragging{cursor:grabbing;box-shadow:0 16px 34px #0003;z-index:20}
+.dc .word{font-size:clamp(28px,5.4vw,40px);font-weight:bold}
+.dc .desc{font-size:clamp(18px,3vw,22px);line-height:1.3}
+.dc svg{width:clamp(115px,23vw,155px);height:clamp(115px,23vw,155px);pointer-events:none}
+.dc .cap{font-size:17px;color:#6b7a8f;margin-top:2px}
+.dc .ex-ico{font-size:clamp(38px,7vw,52px);line-height:1.1;margin-bottom:4px}
+.card.wc{width:min(420px,90vw);max-height:100%;gap:14px}
+.card.zc{width:min(460px,92vw);max-height:100%;overflow:auto;flex-direction:column;gap:8px}
+.card .emo{font-size:clamp(48px,10vw,72px);line-height:1}
+.wc .txt{font-size:clamp(19px,3.2vw,25px);line-height:1.3;font-weight:bold}
+.zc .txt{font-size:clamp(18px,3vw,24px);line-height:1.3;font-weight:bold}
+.card .sent{font-size:clamp(18px,3vw,23px);line-height:1.35}
+.wc .tbig{font-size:clamp(30px,6vw,44px);font-weight:bold;color:#c62828;margin-top:4px}
+.wc .tbig.neg{color:#1565c0}
+.zc .big{font-size:clamp(24px,5vw,36px);font-weight:bold}
+.col{display:flex;flex-direction:column;align-items:center;gap:6px}
+.therm{height:min(44dvh,330px);width:auto;flex-shrink:0}
+.therm.small{height:min(30dvh,210px)}
+.pop{animation:pop .3s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-14px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(6px)}}
+/* pudełka (lekcje 1–2) */
+.bins{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;flex-shrink:0}
+.bin{position:relative;border:4px dashed;border-radius:22px;padding:12px 6px;text-align:center;font-size:clamp(16px,2.8vw,23px);font-weight:bold;
+  background:#ffffffaa;cursor:pointer;transition:transform .15s,background .15s;min-height:clamp(100px,18vh,140px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.bin .ico{font-size:clamp(30px,6vw,46px);line-height:1.1}
+.bin small{font-weight:normal;font-size:clamp(12px,2vw,15px);opacity:.85}
+.bin.solid{border-color:var(--solid);color:var(--solid)}
+.bin.liquid{border-color:var(--liquid);color:var(--liquid)}
+.bin.gas{border-color:var(--gas);color:var(--gas)}
+.bin.hover{transform:scale(1.07);background:#fff;border-style:solid}
+.bin.hint{animation:pulse .8s infinite;background:#fff;border-style:solid}
+.bin .count{position:absolute;top:-12px;right:-8px;min-width:32px;height:32px;border-radius:16px;color:#fff;font-size:17px;
+  display:flex;align-items:center;justify-content:center;padding:0 6px;box-shadow:0 2px 0 #0002}
+.bin.solid .count{background:var(--solid)} .bin.liquid .count{background:var(--liquid)} .bin.gas .count{background:var(--gas)}
+.bump{animation:bump .35s}
+@keyframes bump{50%{transform:scale(1.15)}}
+/* przyciski odpowiedzi (lekcje 3–4) */
+.answers{display:grid;gap:10px;width:100%;flex-shrink:0;margin-top:10px}
+.answers.four{grid-template-columns:repeat(4,1fr)}
+.answers.list{grid-template-columns:1fr 1fr}
+@media (max-width:600px){.answers.four,.answers.list{grid-template-columns:1fr 1fr}}
+.ans{--c:#5b6b80;border:4px solid var(--c);color:var(--c);background:#ffffffcc;border-radius:22px;padding:10px 6px;
+  font-size:clamp(17px,3vw,24px);font-weight:bold;cursor:pointer;font-family:inherit;min-height:clamp(70px,13vh,110px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .15s;line-height:1.2}
+.answers.four .ans,.answers.list .ans{font-size:clamp(16px,2.8vw,22px);min-height:clamp(62px,11vh,100px);border-radius:20px;padding:8px 6px}
+.ans:active{transform:scale(.96)}
+.ans .ico{font-size:clamp(24px,5vw,40px);line-height:1.1}
+.ans small{font-weight:normal;font-size:clamp(12px,2vw,15px);opacity:.85}
+.ans .ft{font-weight:normal;font-size:clamp(12px,2vw,15px);color:#46566e}
+.ans.S{--c:var(--solid)}.ans.L{--c:var(--liquid)}.ans.G{--c:var(--gas)}
+.ans.PAR{--c:var(--par)}.ans.SKR{--c:var(--skr)}.ans.KRZ{--c:var(--krz)}.ans.TOP{--c:var(--top)}
+.ans.yes{--c:#2e7d32}.ans.no{--c:#c62828}
+.ans.num{--c:#46566e;font-size:clamp(24px,4.5vw,34px)}
+.ans.opt{--c:#46566e;font-size:clamp(15px,2.6vw,20px)}
+.answers .ans.step{--c:#1e63c8;font-size:clamp(14px,2.4vw,18px);min-height:56px;flex-direction:row;gap:8px;text-align:left;justify-content:flex-start;padding:6px 12px}
+.ans.step .ico{font-size:26px}
+.ans.good{background:#c8e6c9}
+.ans.hint{animation:pulse .8s infinite;background:#fff}
+.arrow{font-size:clamp(26px,5vw,38px);font-weight:bold;display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap}
+.slots{display:flex;flex-direction:column;gap:5px;width:100%;text-align:left}
+.slot{border:2px dashed #b8c6d4;border-radius:12px;padding:5px 10px;font-size:clamp(14px,2.4vw,17px);min-height:34px;display:flex;gap:8px;align-items:center;color:#8a97a8}
+.slot.on{border-style:solid;border-color:#66bb6a;background:#f1f8e9;color:var(--ink)}
+.slot b{color:#2e7d32;min-width:18px}
+.toast{position:absolute;top:4px;left:50%;transform:translateX(-50%);font-size:clamp(22px,4vw,32px);font-weight:bold;color:#2e7d32;
+  opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;white-space:nowrap}
+.toast.show{opacity:1}
+.toast.bad{color:#c62828}
+
+/* ---------- okna: start / koniec stacji ---------- */
+.overlay{position:fixed;inset:0;background:#e6f4ffee;display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.panel{background:#fff;border-radius:26px;padding:22px 22px;max-width:540px;width:100%;text-align:center;box-shadow:0 12px 40px #0002;max-height:96dvh;overflow:auto}
+.panel h2{margin:0 0 6px;color:#2e7d32;font-size:clamp(24px,5vw,34px)}
+.panel p{font-size:clamp(16px,2.8vw,20px);line-height:1.4;margin:10px 0}
+.panel .note{font-size:15px;color:#6b7a8f}
+.panel .icons{font-size:44px;letter-spacing:10px}
+.panel .jars svg{width:76px;height:76px;margin:0 4px}
+.tag{font-size:13px;font-weight:bold;letter-spacing:1px;color:#8a97a8;text-transform:uppercase}
+.bigmedal{font-size:72px;line-height:1.1}
+.unlock{margin:12px 0 0;background:#fff8d6;border:3px solid #ffd54f;border-radius:16px;padding:10px 12px;font-size:clamp(16px,2.8vw,20px)}
+.unlock:empty{display:none}
+
+/* ---------- ściąga ---------- */
+.modal{position:fixed;inset:0;background:#24324a99;display:flex;align-items:center;justify-content:center;z-index:90;padding:10px}
+.modal-box{background:#fff;border-radius:22px;max-width:900px;width:100%;max-height:96dvh;overflow:auto;padding:16px;text-align:center;box-shadow:0 12px 40px #0004}
+.msg{background:#fff8e1;border:3px solid #ffb300;border-radius:16px;padding:10px 14px;margin-bottom:12px;font-size:clamp(16px,2.6vw,21px);line-height:1.4}
+.msg:empty{display:none}
+.msg b.ans,.msg b.big{font-size:1.2em}
+.tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{font:inherit;font-weight:bold;font-size:15px;border:2px solid #cfd8dc;background:#fff;border-radius:12px;padding:6px 10px;cursor:pointer;color:var(--ink)}
+.tabs button.on{background:#e8f5e9;border-color:#43a047;color:#2e7d32}
+.mist .tabs{display:none}
+.sc-top{display:inline-block;color:#2e7d32;font-weight:bold;font-size:clamp(17px,3vw,24px);margin-bottom:10px}
+.sc-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sc-col{--c:#888;border:3px solid var(--c);border-radius:16px;overflow:hidden;background:#fff;font-size:clamp(12px,2vw,16px);transition:opacity .2s,transform .2s;display:flex;flex-direction:column}
+.sc-col.solid,.sc-col.S{--c:var(--solid);--bg:#fdf0e8}.sc-col.liquid,.sc-col.L{--c:var(--liquid);--bg:#eaf4fc}.sc-col.gas,.sc-col.G{--c:var(--gas);--bg:#ebf6ee}
+.sc-head{background:var(--c);color:#fff;font-weight:bold;font-size:clamp(15px,2.8vw,22px);padding:6px 4px}
+.sc-pics{background:var(--bg);padding:4px 0;display:flex;justify-content:center}
+.sc-pics svg{width:clamp(30px,7vw,58px);height:clamp(30px,7vw,58px)}
+.sc-jar{background:var(--bg);padding:4px 0}
+.sc-jar svg{width:clamp(60px,12vw,90px);height:clamp(60px,12vw,90px)}
+.sc-row{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:5px 8px;border-bottom:1px solid #eee;text-align:left}
+.sc-row b{font-size:clamp(16px,2.8vw,22px)}
+.sc-note{padding:6px 8px 4px;line-height:1.35;color:#46566e}
+.sc-col .chips{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;padding:2px 6px 8px}
+.sc-col .chips span{background:var(--bg);border:1px solid var(--c);border-radius:10px;padding:2px 7px;font-size:.92em;color:#5b6b80}
+.sc-col .chips span b{color:var(--c)}
+.sc-short{margin:10px 0 0;font-size:clamp(14px,2.3vw,18px);background:#e8f5e9;border-radius:12px;padding:8px 12px}
+.wtab .sc-cols{text-align:left}
+.wtab .sc-col{background:var(--bg)}
+.wtab .sc-head{text-align:center;font-size:clamp(15px,2.6vw,20px)}
+.wtab .sc-col ul{margin:6px 0;padding:0 8px 0 24px;line-height:1.4}
+.sc-zero{margin-top:10px;background:#f3f6fa;border-radius:14px;padding:8px 12px;font-size:clamp(14px,2.3vw,17px);line-height:1.45;transition:opacity .2s}
+.sc-props{margin-top:8px;font-size:clamp(14px,2.3vw,17px);color:#46566e}
+.scheme{display:grid;grid-template-columns:1fr 1.25fr 1fr 1.25fr 1fr;align-items:center;gap:4px}
+.st{border:3px solid;border-radius:14px;padding:6px 2px;font-weight:bold;font-size:clamp(13px,2.3vw,18px);line-height:1.2}
+.st span{font-size:clamp(22px,4vw,30px);display:block}
+.st.G{border-color:var(--gas);color:var(--gas);background:#ebf6ee}
+.st.L{border-color:var(--liquid);color:var(--liquid);background:#eaf4fc}
+.st.S{border-color:var(--solid);color:var(--solid);background:#fdf0e8}
+.ch{display:flex;flex-direction:column;gap:4px;font-size:clamp(11px,2vw,15px);font-weight:bold}
+.ch div{border-radius:10px;padding:3px 2px;color:#fff;transition:opacity .2s}
+.ch .PAR{background:var(--par)}.ch .SKR{background:var(--skr)}.ch .KRZ{background:var(--krz)}.ch .TOP{background:var(--top)}
+.zrows{margin-top:10px;display:flex;flex-direction:column;gap:6px;text-align:left}
+.zrows div{background:#f3f6fa;border-radius:10px;padding:6px 10px;font-size:clamp(14px,2.3vw,17px);line-height:1.4;transition:opacity .2s}
+.focus .sc-col{opacity:.4}
+.focus .sc-col.active{opacity:1;box-shadow:0 0 0 5px #ffd54f;transform:scale(1.03)}
+.focus .sc-zero{opacity:.4}
+.focus .sc-zero.active{opacity:1;box-shadow:0 0 0 5px #ffd54f}
+.focus .ch div,.focus .zrows div{opacity:.35}
+.focus .ch div.active,.focus .zrows div.active{opacity:1;box-shadow:0 0 0 3px #ffd54f}
+.pt,.pt-notes,.mini{display:none}
+@media (max-width:600px){
+  .modal-box{padding:12px 10px}
+  .msg{padding:8px 10px;margin-bottom:8px;font-size:16px}
+  .sc-top{font-size:17px;margin-bottom:6px}
+  .sc-cols,.sc-zero,.sc-props{display:none}
+  .pt{display:table;width:100%;border-collapse:separate;border-spacing:3px 0;font-size:14px}
+  .pt th{color:#fff;border-radius:12px 12px 0 0;padding:5px 2px;font-size:14px;line-height:1.2;width:23%}
+  .pt th.corner{width:auto}
+  .pt th.solid{background:var(--solid)}.pt th.liquid{background:var(--liquid)}.pt th.gas{background:var(--gas)}
+  .pt td{padding:6px 2px;text-align:center;border-bottom:1px solid #fff;font-size:20px}
+  .pt td[data-f=solid]{background:#fdf0e8}.pt td[data-f=liquid]{background:#eaf4fc}.pt td[data-f=gas]{background:#ebf6ee}
+  .pt td.q{text-align:left;font-size:13px;padding-right:4px;color:#46566e}
+  .pt .sc-pics{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;background:none;padding:0}
+  .pt .sc-pics svg{width:30px;height:30px}
+  .pt .sc-jar{background:none;padding:0}
+  .pt .sc-jar svg{width:56px;height:56px}
+  .pt-notes{display:block;text-align:left;font-size:14px;margin-top:8px;color:#46566e}
+  .pt-notes div{border-left:5px solid;border-radius:8px;padding:5px 8px;margin:4px 0;line-height:1.35}
+  .pt-notes .solid{border-color:var(--solid);background:#fdf0e8}.pt-notes .liquid{border-color:var(--liquid);background:#eaf4fc}.pt-notes .gas{border-color:var(--gas);background:#ebf6ee}
+  .focus .pt [data-f],.focus .pt-notes [data-f]{opacity:.3}
+  .focus .pt .active,.focus .pt-notes .active{opacity:1}
+  .focus .pt-notes .active{box-shadow:0 0 0 3px #ffd54f}
+  .mini{display:flex;flex-direction:column;gap:6px;text-align:left}
+  .mrow{border-left:6px solid var(--c);background:var(--bg);border-radius:10px;padding:6px 10px;font-size:15px;line-height:1.35}
+  .mrow b{color:var(--c)}
+  .mrow.S{--c:var(--solid);--bg:#fdf0e8}.mrow.L{--c:var(--liquid);--bg:#eaf4fc}.mrow.G{--c:var(--gas);--bg:#ebf6ee}.mrow.T{--c:#5b6b80;--bg:#f3f6fa}
+  .mchips{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+  .mchips span{background:#f3f6fa;border-radius:10px;padding:3px 9px;font-size:14px;color:#46566e}
+  .focus .mini>*{display:none}
+  .focus .mini>.active{display:block;box-shadow:0 0 0 3px #ffd54f}
+  .zrows div{font-size:14px;padding:5px 8px}
+  .focus .zrows div{display:none}
+  .focus .zrows div.active{display:block}
+  .modal-box .btn{padding:10px 22px;margin-top:8px}
+}
+
+/* ---------- sprawdzian ---------- */
+#exam header h1{flex:1;text-align:center}
+.xmain{max-width:900px;width:100%;padding:0 14px 30px}
+.xcard{background:#fff;border-radius:22px;padding:18px;box-shadow:0 6px 0 #0001,0 10px 24px #0002}
+.xstart{text-align:center}
+.xbig{font-size:64px;line-height:1.1}
+.xstart h2{margin:4px 0 10px;color:#2e7d32;font-size:clamp(24px,5vw,34px)}
+.rules{list-style:none;padding:0;margin:0 auto 16px;max-width:520px;text-align:left;font-size:18px;line-height:1.5}
+.rules li{padding:4px 0 4px 30px;position:relative}
+.rules li::before{content:'⭐';position:absolute;left:0}
+.xprog{display:flex;gap:6px;justify-content:center;margin:2px 0 12px}
+.xprog i{width:28px;height:10px;border-radius:5px;background:#cfd8dc}
+.xprog i.ok{background:#43a047}.xprog i.bad{background:#e53935}.xprog i.cur{background:#ffb300}
+.xtn{font-size:14px;font-weight:bold;letter-spacing:1px;color:#8a97a8;text-transform:uppercase;display:flex;justify-content:space-between}
+.xq{font-size:clamp(19px,3.2vw,24px);font-weight:bold;margin:6px 0 12px;line-height:1.3}
+.xintro{display:flex;justify-content:center;margin-bottom:6px}
+.xintro svg{max-width:100%;height:auto}
+.xpart{margin-top:12px}
+.xpt{font-size:18px;font-weight:bold;margin-bottom:8px}
+.xrows{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.xrow{border:2px solid #e3eaf0;border-radius:16px;padding:10px 8px;text-align:center;background:#fafcfe}
+.xrow .xpic{width:64px;height:64px;margin:0 auto 2px}
+.xrow .xpic svg{width:100%;height:100%}
+.xrow .xlbl{font-weight:bold;font-size:17px;margin-bottom:8px}
+.xrow.big .xlbl{font-size:26px;color:#1e63c8}
+.xopts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.xo{font:inherit;font-size:16px;border:2px solid #cfd8dc;background:#fff;border-radius:12px;padding:6px 10px;cursor:pointer;color:var(--ink)}
+.xo.sel{background:#fff3c4;border-color:#ffb300;font-weight:bold}
+.xo.good{background:#c8f0cc;border-color:#43a047;font-weight:bold}
+.xo.bad{background:#ffd0cc;border-color:#e53935;text-decoration:line-through}
+.xo:disabled{cursor:default;color:var(--ink);opacity:1}
+.xchoice{display:flex;flex-direction:column;gap:8px}
+.xchoice .xo{text-align:left;font-size:18px;padding:10px 14px}
+.xchoice .xo b{color:#1e63c8;margin-right:8px}
+.xnum{display:flex;align-items:center;gap:8px;font-size:22px;flex-wrap:wrap}
+.xnum input{width:90px;font:inherit;font-size:24px;text-align:center;border:3px solid #cfd8dc;border-radius:12px;padding:6px;color:var(--ink);background:#fff}
+.xnum.good input{border-color:#43a047;background:#c8f0cc}
+.xnum.bad input{border-color:#e53935;background:#ffd0cc;text-decoration:line-through}
+.xnum .fix{color:#2e7d32;font-weight:bold}
+.xact{display:flex;justify-content:center;gap:10px;margin-top:6px}
+.xfb{margin-top:14px;padding:10px 14px;border-radius:14px;font-size:18px;font-weight:bold;text-align:center}
+.xfb.ok{background:#e3f6e5;color:#2e7d32}.xfb.no{background:#fdecea;color:#c62828}
+.xend{text-align:center}
+.xscore{font-size:44px;font-weight:bold;margin:6px 0}
+.xmsg{font-size:20px;margin:0 0 14px}
+.xlist{list-style:none;padding:0;margin:0 auto 16px;max-width:640px;text-align:left}
+.xlist li{padding:8px 12px;border-radius:12px;margin-bottom:6px;font-size:17px}
+.xlist li.ok{background:#e3f6e5}.xlist li.no{background:#fdecea}
+.xlist .key{font-size:15px;margin-top:3px;color:#46566e}
+/* druk */
+.ptools{display:flex;gap:10px;justify-content:center;margin-bottom:14px}
+.ptools .btn{margin:0}
+.paper{background:#fff;border-radius:6px;padding:22px 26px;box-shadow:0 6px 24px #0002;font-size:15px;line-height:1.35}
+.paper h1{font-size:22px;margin:0 0 6px;color:#2e7d32}
+.paper .who{margin:10px 0;font-size:15px}
+.paper .prules{margin:0 0 10px;font-size:13px;color:#46566e}
+.ptask{border-top:1.5px solid #cfd8dc;padding:10px 0 8px;break-inside:avoid}
+.ptask h3{margin:0 0 6px;font-size:16px}
+.ptask h3 em{font-style:normal;font-size:13px}
+.pintro{display:flex;justify-content:center}
+.pintro svg{height:140px;width:auto;max-width:100%}
+.ppt{font-weight:bold;margin:6px 0 4px}
+.prows{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 12px}
+.prow{display:flex;gap:6px;align-items:center}
+.ppic{width:48px;height:48px;flex:none}
+.ppic svg{width:100%;height:100%}
+.pboxes{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:13px}
+.pchoice div{margin:3px 0}
+.pnum{margin:6px 0}
+.paper svg :not(text){stroke:#111}
+.paper svg :not(text):not([stroke-width]){stroke-width:2.5}
+.paper svg [stroke="#fff"]{stroke:#fff}
+.paper svg [opacity],.paper svg [stroke="none"]{stroke:none}
+.pintro.i-cycle svg{height:200px}
+.pintro.i-thermo svg{height:220px}
+.paper svg text{fill:#000;stroke:none}
+.paper svg .tcol{fill:#333}
+.pkey{break-before:page;padding-top:10px}
+.pkey h2{font-size:20px;margin:0 0 8px;color:#2e7d32}
+.pkey li{margin-bottom:5px}
+@media (max-width:600px){.prows{grid-template-columns:1fr 1fr}.paper{padding:14px}}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff}
+  header,.ptools{display:none!important}
+  .xmain{max-width:none;padding:0}
+  .paper{box-shadow:none;padding:0;border-radius:0}
+}
 </style>
 </head>
 <body>
-  <h1>Materia wokół nas</h1>
-  <p class="sub">Gry przyrodnicze – ucz się, grając!</p>
-  <div class="icons">🧊💧🎈</div>
 
-  <div class="games">
-    <a class="game g1" href="sortowanie.html">
-      <div class="top">🧊💧🎈</div>
-      <div class="body">
-        <span class="lesson">Lekcja 1 · Materia wokół nas</span>
-        <h2>Stały, ciekły czy gazowy?</h2>
-        <p>Posortuj nazwy, opisy i obrazki: ciało stałe, ciecz czy gaz?</p>
-        <span class="play">Graj ▶</span>
+<!-- ================= MAPA ================= -->
+<section class="screen" id="map">
+  <h1 class="m-h1">Wyprawa przez materię</h1>
+  <p class="m-sub">Gry przyrodnicze – ucz się, grając!</p>
+  <div class="m-icons">🧊💧🎈</div>
+  <div class="m-total" id="mTotal"></div>
+  <div class="trail" id="trail"></div>
+  <div class="m-foot">
+    <a class="btn sec" href="#druk">🖨️ Sprawdzian do druku</a>
+    <button class="iconbtn sndBtn" title="Dźwięk">🔊</button>
+  </div>
+</section>
+
+<!-- ================= LEKCJA (stacje 1–4) ================= -->
+<section class="screen" id="play">
+  <header>
+    <h1 id="pTitle"></h1>
+    <div class="top-right">
+      <button class="iconbtn homeBtn" title="Mapa">🏠</button>
+      <span id="pScore">⭐ 0</span>
+      <button class="iconbtn" id="infoBtn" title="Ściąga">ℹ️</button>
+      <button class="iconbtn sndBtn" title="Dźwięk">🔊</button>
+    </div>
+  </header>
+  <div class="progress"><div id="bar"></div></div>
+  <div class="pmain">
+    <div class="def" id="def"></div>
+    <div class="part" id="part"></div>
+    <div class="question" id="question"></div>
+    <div class="stage" id="stage"><div class="toast" id="toast"></div></div>
+    <div class="answers" id="answers"></div>
+  </div>
+</section>
+
+<!-- ================= SPRAWDZIAN (stacja 5) ================= -->
+<section class="screen" id="exam">
+  <header>
+    <button class="iconbtn homeBtn" title="Mapa">🏠</button>
+    <h1>Sprawdź wiedzę i umiejętności</h1>
+    <div class="top-right">
+      <span id="xGems">0 ⭐</span>
+      <button class="iconbtn sndBtn" title="Dźwięk">🔊</button>
+    </div>
+  </header>
+  <div class="xmain">
+    <section class="xcard xstart" id="xStart">
+      <div class="tag">Stacja 5 z 5</div>
+      <div class="xbig">🏆</div>
+      <h2>Materia – sprawdzian</h2>
+      <ul class="rules">
+        <li>Rozwiąż 9 zadań i sprawdź, ile wiesz o materii.</li>
+        <li>Za każde poprawnie rozwiązane zadanie dostaniesz gwiazdki.</li>
+        <li>Im trudniejsze zadanie, tym więcej gwiazdek.</li>
+        <li>Liczy się tylko <b>całe</b> poprawnie rozwiązane zadanie.</li>
+        <li>Każde zadanie rozwiązujesz tylko raz – czytaj uważnie!</li>
+      </ul>
+      <div class="btns">
+        <button class="btn" id="xStartBtn">Start ▶</button>
+        <a class="btn sec" href="#druk">🖨️ Wersja do druku</a>
       </div>
-    </a>
-    <a class="game g2" href="drobiny.html">
-      <div class="top">
-        <svg class="dots" viewBox="0 0 64 52"><g fill="#3f8ee0">
-          <circle cx="8" cy="44" r="5"/><circle cx="19" cy="44" r="5"/><circle cx="8" cy="33" r="5"/><circle cx="19" cy="33" r="5"/>
-          <circle cx="32" cy="44" r="5"/><circle cx="40" cy="37" r="5"/><circle cx="33" cy="30" r="5"/>
-          <circle cx="50" cy="12" r="5"/><circle cx="58" cy="38" r="5"/><circle cx="46" cy="26" r="4"/></g></svg>
+    </section>
+    <section class="xcard hidden" id="xGame">
+      <div class="xprog" id="xProg"></div>
+      <div class="xtn" id="xTn"></div>
+      <div class="xq" id="xQ"></div>
+      <div class="xintro" id="xIntro"></div>
+      <div id="xParts"></div>
+      <div class="xfb hidden" id="xFb"></div>
+      <div class="xact">
+        <button class="btn" id="xCheck" disabled>Sprawdź ✔</button>
+        <button class="btn sec hidden" id="xNext">Dalej ›</button>
       </div>
-      <div class="body">
-        <span class="lesson">Lekcja 2 · Materia jest zbudowana z drobin</span>
-        <h2>Gdzie są drobiny?</h2>
-        <p>Jak ułożone są drobiny w ciałach stałych, cieczach i gazach?</p>
-        <span class="play">Graj ▶</span>
+    </section>
+    <section class="xcard xend hidden" id="xEnd">
+      <div class="xbig" id="xMedal">🏆</div>
+      <div class="xscore" id="xEndGems"></div>
+      <p class="xmsg" id="xEndMsg"></p>
+      <ul class="xlist" id="xEndList"></ul>
+      <div class="btns">
+        <button class="btn" id="xAgain">Jeszcze raz 🔄</button>
+        <button class="btn sec homeBtn">🏠 Mapa</button>
       </div>
-    </a>
-    <a class="game g3" href="woda.html">
-      <div class="top">🧊🌡️💧</div>
-      <div class="body">
-        <span class="lesson">Lekcja 3 · Woda w trzech stanach</span>
-        <h2>Woda w trzech stanach</h2>
-        <p>Lód, woda czy para? Odczytaj termometr i sprawdź, w jakim stanie jest woda.</p>
-        <span class="play">Graj ▶</span>
+    </section>
+    <section class="hidden" id="xPrint">
+      <div class="ptools">
+        <button class="btn" onclick="window.print()">🖨️ Drukuj</button>
+        <a class="btn sec" href="#">← Wróć</a>
       </div>
-    </a>
-    <a class="game g4" href="zmiany.html">
-      <div class="top">☀️💨🌧️</div>
-      <div class="body">
-        <span class="lesson">Lekcja 4 · Zmiany stanów skupienia</span>
-        <h2>Zmiany stanów wody</h2>
-        <p>Topnienie, krzepnięcie, parowanie, skraplanie – i obieg wody w przyrodzie.</p>
-        <span class="play">Graj ▶</span>
-      </div>
-    </a>
-    <div class="game gx">
-      <div class="top">🏆</div>
-      <div class="body">
-        <span class="lesson">Rozdział III · Sprawdzian</span>
-        <h2>Sprawdź wiedzę i umiejętności</h2>
-        <p>9 zadań z całego rozdziału. Zbierz wszystkie ⭐! Jest też wersja do druku.</p>
-        <div class="btns"><a class="play" href="egzamin.html">Graj ▶</a><a class="play prt" href="egzamin.html#druk">🖨️ Drukuj</a></div>
-      </div>
+      <div class="paper" id="paper"></div>
+    </section>
+  </div>
+</section>
+
+<!-- ================= OKNA ================= -->
+<div class="overlay hidden" id="inOv">
+  <div class="panel">
+    <div class="tag" id="inTag"></div>
+    <h2 id="inTitle"></h2>
+    <div id="inBody"></div>
+    <p class="note" id="inNote"></p>
+    <div class="btns">
+      <button class="btn" id="inStart">Start ▶</button>
+      <button class="btn sec homeBtn">🏠 Mapa</button>
     </div>
   </div>
+</div>
+
+<div class="overlay hidden" id="endOv">
+  <div class="panel">
+    <div class="bigmedal" id="endMedal"></div>
+    <h2 id="endTitle"></h2>
+    <p id="endText"></p>
+    <div class="unlock" id="endUnlock"></div>
+    <div class="btns">
+      <button class="btn" id="endNext">Następna stacja ▶</button>
+      <button class="btn sec" id="endAgain">Jeszcze raz 🔄</button>
+      <button class="btn sec homeBtn">🏠 Mapa</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="scModal">
+  <div class="modal-box" id="scBox">
+    <div class="msg" id="scMsg"></div>
+    <div class="tabs" id="scTabs">
+      <button data-t="0">🧊 Materia</button><button data-t="1">🔵 Drobiny</button><button data-t="2">🌡️ Woda</button><button data-t="3">🔄 Zmiany</button>
+    </div>
+
+    <!-- ściąga 1: stany skupienia -->
+    <div class="tab" data-t="0">
+      <div class="sc-top">Trzy stany skupienia materii</div>
+      <div class="sc-cols">
+        <div class="sc-col solid" data-f="solid">
+          <div class="sc-head">🧊 Ciało stałe</div>
+          <div class="sc-pics" data-pics="ice,brick,nail"></div>
+          <div class="sc-row"><span>📐 Własny kształt?</span><b>✅</b></div>
+          <div class="sc-row"><span>🤏 Da się ścisnąć?</span><b>❌</b></div>
+          <div class="sc-note">Może być:</div>
+          <div class="chips"><span><b>twarde</b> drewno</span><span><b>plastyczne</b> plastelina</span><span><b>sprężyste</b> gumka</span><span><b>kruche</b> cegła</span></div>
+        </div>
+        <div class="sc-col liquid" data-f="liquid">
+          <div class="sc-head">💧 Ciecz</div>
+          <div class="sc-pics" data-pics="water,milk,oil"></div>
+          <div class="sc-row"><span>📐 Własny kształt?</span><b>❌</b></div>
+          <div class="sc-row"><span>🤏 Da się ścisnąć?</span><b>❌</b></div>
+          <div class="sc-note">Przyjmuje <b>kształt naczynia</b>.<br>Po przelaniu jest jej <b>tyle samo</b>.</div>
+        </div>
+        <div class="sc-col gas" data-f="gas">
+          <div class="sc-head">🎈 Gaz</div>
+          <div class="sc-pics" data-pics="balloonG,kettle,burner"></div>
+          <div class="sc-row"><span>📐 Własny kształt?</span><b>❌</b></div>
+          <div class="sc-row"><span>🤏 Da się ścisnąć?</span><b>✅</b></div>
+          <div class="sc-note">Wypełnia <b>całą przestrzeń</b>.<br>Ta sama ilość: mały balon albo cały pokój.</div>
+        </div>
+      </div>
+      <table class="pt">
+        <tr><th class="corner"></th><th class="solid" data-f="solid">🧊<br>Ciało stałe</th><th class="liquid" data-f="liquid">💧<br>Ciecz</th><th class="gas" data-f="gas">🎈<br>Gaz</th></tr>
+        <tr><td></td><td data-f="solid"><div class="sc-pics" data-pics="ice,brick"></div></td><td data-f="liquid"><div class="sc-pics" data-pics="water,oil"></div></td><td data-f="gas"><div class="sc-pics" data-pics="balloonG,kettle"></div></td></tr>
+        <tr><td class="q">📐 Własny kształt?</td><td data-f="solid">✅</td><td data-f="liquid">❌</td><td data-f="gas">❌</td></tr>
+        <tr><td class="q">🤏 Da się ścisnąć?</td><td data-f="solid">❌</td><td data-f="liquid">❌</td><td data-f="gas">✅</td></tr>
+      </table>
+      <div class="pt-notes">
+        <div class="solid" data-f="solid">🧊 Może być: <b>twarde</b> · <b>plastyczne</b> · <b>sprężyste</b> · <b>kruche</b></div>
+        <div class="liquid" data-f="liquid">💧 Przyjmuje <b>kształt naczynia</b>. Po przelaniu jest jej <b>tyle samo</b>.</div>
+        <div class="gas" data-f="gas">🎈 Wypełnia <b>całą przestrzeń</b>: mały balon albo cały pokój.</div>
+      </div>
+    </div>
+
+    <!-- ściąga 2: drobiny -->
+    <div class="tab" data-t="1">
+      <div class="sc-top">Ułożenie drobin</div>
+      <div class="sc-cols">
+        <div class="sc-col solid" data-f="solid">
+          <div class="sc-head">🧊 Ciało stałe</div>
+          <div class="sc-jar" data-jar="solid"></div>
+          <div class="sc-row"><span>📏 Blisko siebie?</span><b>✅</b></div>
+          <div class="sc-row"><span>🔗 Silnie związane?</span><b>✅</b></div>
+          <div class="sc-row"><span>🏃 Swobodnie się poruszają?</span><b>❌</b></div>
+          <div class="sc-row"><span>🤏 Da się ścisnąć?</span><b>❌</b></div>
+          <div class="sc-note">Drobiny tylko <b>drgają</b> – nie zmieniają miejsca.</div>
+        </div>
+        <div class="sc-col liquid" data-f="liquid">
+          <div class="sc-head">💧 Ciecz</div>
+          <div class="sc-jar" data-jar="liquid"></div>
+          <div class="sc-row"><span>📏 Blisko siebie?</span><b>✅</b></div>
+          <div class="sc-row"><span>🔗 Silnie związane?</span><b>❌</b></div>
+          <div class="sc-row"><span>🏃 Swobodnie się poruszają?</span><b>✅</b></div>
+          <div class="sc-row"><span>🤏 Da się ścisnąć?</span><b>❌</b></div>
+          <div class="sc-note">Drobiny są <b>słabo związane</b> i się <b>przesuwają</b>.</div>
+        </div>
+        <div class="sc-col gas" data-f="gas">
+          <div class="sc-head">🎈 Gaz</div>
+          <div class="sc-jar" data-jar="gas"></div>
+          <div class="sc-row"><span>📏 Blisko siebie?</span><b>❌</b></div>
+          <div class="sc-row"><span>🔗 Silnie związane?</span><b>❌</b></div>
+          <div class="sc-row"><span>🏃 Swobodnie się poruszają?</span><b>✅</b></div>
+          <div class="sc-row"><span>🤏 Da się ścisnąć?</span><b>✅</b></div>
+          <div class="sc-note">Drobiny <b>nie są związane</b> i zajmują <b>całą przestrzeń</b>.</div>
+        </div>
+      </div>
+      <table class="pt">
+        <tr><th class="corner"></th><th class="solid" data-f="solid">🧊<br>Ciało stałe</th><th class="liquid" data-f="liquid">💧<br>Ciecz</th><th class="gas" data-f="gas">🎈<br>Gaz</th></tr>
+        <tr><td></td><td data-f="solid"><div class="sc-jar" data-jar="solid"></div></td><td data-f="liquid"><div class="sc-jar" data-jar="liquid"></div></td><td data-f="gas"><div class="sc-jar" data-jar="gas"></div></td></tr>
+        <tr><td class="q">📏 Blisko siebie?</td><td data-f="solid">✅</td><td data-f="liquid">✅</td><td data-f="gas">❌</td></tr>
+        <tr><td class="q">🔗 Silnie związane?</td><td data-f="solid">✅</td><td data-f="liquid">❌</td><td data-f="gas">❌</td></tr>
+        <tr><td class="q">🏃 Swobodnie się poruszają?</td><td data-f="solid">❌</td><td data-f="liquid">✅</td><td data-f="gas">✅</td></tr>
+        <tr><td class="q">🤏 Da się ścisnąć?</td><td data-f="solid">❌</td><td data-f="liquid">❌</td><td data-f="gas">✅</td></tr>
+      </table>
+      <div class="pt-notes">
+        <div class="solid" data-f="solid">🧊 Drobiny tylko <b>drgają</b> – nie zmieniają miejsca.</div>
+        <div class="liquid" data-f="liquid">💧 Drobiny są <b>słabo związane</b> i się <b>przesuwają</b>.</div>
+        <div class="gas" data-f="gas">🎈 Drobiny <b>nie są związane</b> i zajmują <b>całą przestrzeń</b>.</div>
+      </div>
+      <div class="sc-short">Gazy są <b>ściśliwe</b>. Ciecze i ciała stałe są <b>nieściśliwe</b>.</div>
+    </div>
+
+    <!-- ściąga 3: woda -->
+    <div class="tab wtab" data-t="2">
+      <div class="sc-top">Trzy stany skupienia wody</div>
+      <div class="sc-cols">
+        <div class="sc-col S" data-f="S">
+          <div class="sc-head">🧊 stan stały – lód</div>
+          <ul><li>Temperatura <b>poniżej 0°C</b>.</li><li>Lód, śnieg, grad, sople.</li></ul>
+        </div>
+        <div class="sc-col L" data-f="L">
+          <div class="sc-head">💧 stan ciekły – woda</div>
+          <ul><li>Temperatura <b>powyżej 0°C</b>.</li><li>Kałuże, rzeki, jeziora, deszcz. Płynie w kranie.</li></ul>
+        </div>
+        <div class="sc-col G" data-f="G">
+          <div class="sc-head">♨️ stan gazowy – para wodna</div>
+          <ul><li>Powstaje <b>w każdej temperaturze</b>. Im cieplej, tym więcej pary.</li><li>Jest <b>niewidoczna</b>. Mgiełka to już skroplona para.</li></ul>
+        </div>
+      </div>
+      <div class="mini">
+        <div class="mrow S" data-f="S">🧊 <b>Lód</b> · poniżej 0°C · śnieg, grad, sople</div>
+        <div class="mrow L" data-f="L">💧 <b>Woda</b> · powyżej 0°C · kałuże, rzeki, deszcz</div>
+        <div class="mrow G" data-f="G">♨️ <b>Para wodna</b> · w każdej temperaturze · niewidoczna</div>
+        <div class="mrow T" data-f="T">🌡️ <b>0°C</b>: powyżej <b style="color:#c62828">+ dodatnia</b> · poniżej <b style="color:#1565c0">− ujemna</b> (−5°C)</div>
+        <div class="mchips"><span>bezbarwna</span><span>bezwonna</span><span>przejrzysta</span></div>
+      </div>
+      <div class="sc-zero" data-f="T">🌡️ <b>Termometr</b> pokazuje temperaturę w <b>stopniach Celsjusza (°C)</b>.<br>
+        Powyżej 0°C – temperatura <b style="color:#c62828">dodatnia</b> · poniżej 0°C – <b style="color:#1565c0">ujemna</b>, piszemy <b>minus</b>: −5°C.<br>
+        W <b>0°C</b> woda może być i lodem, i cieczą.</div>
+      <div class="sc-props">Woda do picia jest: <b>bezbarwna</b> (bez koloru) · <b>bezwonna</b> (bez zapachu) · <b>przejrzysta</b> (bez zmętnień).</div>
+    </div>
+
+    <!-- ściąga 4: zmiany stanów -->
+    <div class="tab" data-t="3">
+      <div class="sc-top">Zmiany stanów skupienia wody</div>
+      <div class="scheme">
+        <div class="st G"><span>♨️</span>para wodna</div>
+        <div class="ch"><div class="SKR" data-f="SKR">skraplanie →</div><div class="PAR" data-f="PAR">← parowanie</div></div>
+        <div class="st L"><span>💧</span>woda</div>
+        <div class="ch"><div class="KRZ" data-f="KRZ">krzepnięcie →</div><div class="TOP" data-f="TOP">← topnienie</div></div>
+        <div class="st S"><span>🧊</span>lód</div>
+      </div>
+      <div class="zrows">
+        <div data-f="ZERO">🌡️ Lód <b>topnieje</b> i woda <b>krzepnie</b> w <b>0°C</b>. Póki w szklance jest lód i woda – temperatura stoi na 0°C.</div>
+        <div data-f="FAST">💨 Woda <b>paruje w każdej temperaturze</b>. Szybciej, gdy: jest <b>cieplej</b> · jest <b>ruch powietrza</b> · większa <b>powierzchnia</b>.</div>
+        <div data-f="BOIL">🫖 Woda <b>wrze</b> w <b>100°C</b>. Wtedy paruje w całym garnku.</div>
+        <div data-f="DROP">☕ Para wodna jest <b>niewidoczna</b>. Mgiełka, rosa i krople na pokrywce to <b>skroplona</b> para – skrapla się po schłodzeniu.</div>
+        <div data-f="CYCLE">🌍 Obieg wody: paruje → chmury → opady (deszcz, śnieg) → wsiąka → spływa do mórz.</div>
+      </div>
+    </div>
+
+    <button class="btn" id="scBtn">Rozumiem 👍</button>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   WSPÓLNE
+   ===================================================================== */
+const $=id=>document.getElementById(id);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pick=(arr,n)=>shuffle([...arr]).slice(0,n);
+const one=a=>a[Math.floor(Math.random()*a.length)];
+const PRAISE=['Brawo!','Super!','Świetnie!','Dokładnie!','Tak jest!','Ekstra!'];
+const medal=r=>r>=.9?'🥇':r>=.7?'🥈':'🥉';
+
+/* ---------- Zapis postępu ---------- */
+const KEY='materia-wyprawa';
+const P={best:[0,0,0,0,0],done:[false,false,false,false,false],sound:true};
+try{Object.assign(P,JSON.parse(localStorage.getItem(KEY))||{});}catch(e){}
+const saveP=()=>{try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){}};
+let ALL=false; // #wszystko = wszystkie stacje otwarte (do sprawdzania)
+const isOpen=i=>ALL||i===0||P.done[i-1];
+
+/* ---------- Dźwięk ---------- */
+let soundOn=P.sound!==false,actx=null;
+function beep(freqs,dur=.12,type='sine'){
+  if(!soundOn)return;
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    const t=actx.currentTime;
+    freqs.forEach((fq,i)=>{
+      const o=actx.createOscillator(),g=actx.createGain();
+      o.type=type;o.frequency.value=fq;
+      g.gain.setValueAtTime(.0001,t+i*dur);
+      g.gain.exponentialRampToValueAtTime(.22,t+i*dur+.02);
+      g.gain.exponentialRampToValueAtTime(.0001,t+(i+1)*dur);
+      o.connect(g).connect(actx.destination);o.start(t+i*dur);o.stop(t+(i+1)*dur+.03);
+    });
+  }catch(e){}
+}
+const sndGood=()=>beep([660,880]),sndBad=()=>beep([320,220],.16,'triangle'),sndWin=()=>beep([523,659,784,1046],.15),sndTap=()=>beep([520],.05);
+function setSound(on){soundOn=on;P.sound=on;saveP();document.querySelectorAll('.sndBtn').forEach(b=>b.textContent=on?'🔊':'🔇');}
+document.querySelectorAll('.sndBtn').forEach(b=>b.onclick=()=>setSound(!soundOn));
+setSound(soundOn);
+
+/* ---------- Obrazki (SVG) ---------- */
+const glass=(fill,top)=>`<svg viewBox="0 0 100 100"><path d="M27 14 L73 14 L66 90 Q50 94 34 90 Z" fill="#eef6fb" stroke="#90a9bb" stroke-width="3"/><path d="M30 38 L70 38 L66 88 Q50 92 34 88 Z" fill="${fill}"/><path d="M30 38 L70 38" stroke="${top}" stroke-width="3"/><path d="M36 22 L35 82" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"/></svg>`;
+const cube=(t,l,r,s)=>`<polygon points="15,35 50,18 85,35 50,52" fill="${t}" stroke="${s}" stroke-width="2"/><polygon points="15,35 50,52 50,88 15,71" fill="${l}" stroke="${s}" stroke-width="2"/><polygon points="85,35 50,52 50,88 85,71" fill="${r}" stroke="${s}" stroke-width="2"/>`;
+const balloon=(c,d)=>`<svg viewBox="0 0 100 100"><path d="M50 78 q-6 8 2 20" stroke="#777" fill="none" stroke-width="1.5"/><ellipse cx="50" cy="42" rx="27" ry="33" fill="${c}"/><polygon points="45,74 55,74 50,80" fill="${d}"/><ellipse cx="39" cy="29" rx="6" ry="11" fill="#fff" opacity=".45"/></svg>`;
+const lego=(x,y,c)=>`<rect x="${x}" y="${y+6}" width="38" height="20" rx="3" fill="${c}"/>`+[5,16,27].map(d=>`<rect x="${x+d}" y="${y}" width="7" height="7" rx="2" fill="${c}"/>`).join('');
+const PICS={
+  ice:`<svg viewBox="0 0 100 100">${cube('#e3f6ff','#c4e8fb','#a6daf5','#78c0e6')}<path d="M24 46 l10 5 M58 58 l0 14" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`,
+  wood:`<svg viewBox="0 0 100 100">${cube('#f1d3a5','#dcb47c','#c99c62','#a87a43')}<path d="M22 48 q8 6 22 10 M58 50 q10 6 20 0 M60 66 q10 4 20 -2" stroke="#a87a43" fill="none" stroke-width="1.5"/></svg>`,
+  brick:`<svg viewBox="0 0 100 100"><polygon points="8,46 58,30 92,42 42,58" fill="#e8895a"/><polygon points="8,46 42,58 42,80 8,68" fill="#c4643a"/><polygon points="42,58 92,42 92,64 42,80" fill="#a9512c"/></svg>`,
+  chalk:`<svg viewBox="0 0 100 100"><g transform="rotate(-20 50 50)"><rect x="12" y="40" width="68" height="20" rx="9" fill="#f5b3c6"/><ellipse cx="78" cy="50" rx="6" ry="10" fill="#fbd3de"/></g><circle cx="74" cy="80" r="3.5" fill="#f0a3b9"/><circle cx="83" cy="76" r="2.5" fill="#f0a3b9"/><circle cx="66" cy="86" r="2" fill="#f0a3b9"/></svg>`,
+  diamond:`<svg viewBox="0 0 100 100"><polygon points="20,36 36,18 64,18 80,36 50,86" fill="#86c8f8" stroke="#2f7fc4" stroke-width="2.5" stroke-linejoin="round"/><polyline points="20,36 80,36" stroke="#2f7fc4" stroke-width="2" fill="none"/><polyline points="36,18 42,36 50,86 58,36 64,18" stroke="#2f7fc4" stroke-width="2" fill="none"/><polygon points="36,18 42,36 30,36" fill="#c7e6fd"/></svg>`,
+  bell:`<svg viewBox="0 0 100 100"><circle cx="50" cy="84" r="7" fill="#8a6510"/><path d="M50 12 q-5 0 -5 5 v5 q-19 6 -21 30 l-2 17 q-5 4 -7 9 h70 q-2 -5 -7 -9 l-2 -17 q-2 -24 -21 -30 v-5 q0 -5 -5 -5z" fill="#d9a520" stroke="#9c7410" stroke-width="2"/><path d="M36 40 q-3 10 -4 26" stroke="#f6d77a" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+  plasticine:`<svg viewBox="0 0 100 100"><g transform="rotate(-15 50 50)"><rect x="16" y="28" width="68" height="12" rx="3" fill="#f2d024"/><rect x="16" y="42" width="68" height="12" rx="3" fill="#4caf50"/><rect x="16" y="56" width="68" height="12" rx="3" fill="#ff8a3d"/><rect x="16" y="70" width="68" height="12" rx="3" fill="#8e5bc4"/></g></svg>`,
+  eraser:`<svg viewBox="0 0 100 100"><g transform="rotate(-20 50 50)"><rect x="14" y="38" width="40" height="24" rx="4" fill="#e53935"/><rect x="50" y="38" width="36" height="24" rx="4" fill="#1e63c8"/><rect x="14" y="38" width="72" height="6" rx="3" fill="#fff" opacity=".3"/></g></svg>`,
+  spring:`<svg viewBox="0 0 100 100">${[0,1,2,3,4,5,6,7].map(i=>`<ellipse cx="50" cy="${18+i*9}" rx="22" ry="6" fill="none" stroke="#7d8b99" stroke-width="3.5"/>`).join('')}</svg>`,
+  nail:`<svg viewBox="0 0 100 100"><g transform="rotate(35 50 50)"><rect x="34" y="10" width="32" height="8" rx="3" fill="#8f9aa5"/><polygon points="45,18 55,18 53,80 50,92 47,80" fill="#aab4be" stroke="#6e7a86" stroke-width="1.5"/></g></svg>`,
+  stone:`<svg viewBox="0 0 100 100"><path d="M18 70 q-6 -24 16 -36 q20 -12 40 -2 q18 10 10 34 q-6 16 -34 16 q-26 0 -32 -12z" fill="#9ea7ad" stroke="#6f7a80" stroke-width="2"/><path d="M34 44 q10 -6 22 -4" stroke="#c9d0d4" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+  water:glass('#9fd4f5','#6cbbe9'),
+  milk:glass('#fffdf4','#e2dcc4'),
+  juice:glass('#f7a823','#e08a00'),
+  oil:`<svg viewBox="0 0 100 100"><rect x="42" y="6" width="16" height="10" rx="2" fill="#2e7d32"/><path d="M43 16 h14 v10 q15 8 15 24 v38 q0 6 -6 6 h-32 q-6 0 -6 -6 v-38 q0 -16 15 -24z" fill="#fffbe0" stroke="#c9a400" stroke-width="2.5"/><path d="M29 46 h42 v42 q0 4 -4 4 h-34 q-4 0 -4 -4z" fill="#f2cf2a"/><path d="M36 52 v32" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/></svg>`,
+  drop:`<svg viewBox="0 0 100 100"><path d="M50 8 C50 8 20 48 20 64 A30 30 0 0 0 80 64 C80 48 50 8 50 8Z" fill="#4fa9ea"/><path d="M34 62 q0 12 10 18" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/></svg>`,
+  balloonG:balloon('#4caf50','#3a8e3d'),
+  balloonB:balloon('#3f8ee0','#2c6fb8'),
+  balloon:balloon('#e53935','#b71c1c'),
+  kettle:`<svg viewBox="0 0 100 100"><path d="M16 40 q-7 -8 0 -15 q7 -7 0 -15" stroke="#b7c2c9" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M28 36 q-7 -8 0 -15 q7 -7 0 -15" stroke="#cfd8dc" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M28 70 L12 50 L17 47 L32 62" fill="#b0bec5" stroke="#78909c" stroke-width="2"/><path d="M70 58 q20 0 14 22" stroke="#546e7a" stroke-width="5" fill="none"/><path d="M24 92 q-4 -34 28 -38 q32 4 28 38 z" fill="#b0bec5" stroke="#78909c" stroke-width="2"/><rect x="40" y="48" width="24" height="7" rx="3" fill="#78909c"/><circle cx="52" cy="46" r="4" fill="#546e7a"/></svg>`,
+  burner:`<svg viewBox="0 0 100 100"><path d="M30 56 q-2 -14 6 -22 q0 10 6 12 q-2 -14 8 -22 q2 12 8 14 q2 -8 6 -10 q6 12 2 28z" fill="#5aa9ff"/><path d="M38 56 q0 -8 5 -12 q1 7 7 8 q1 -8 6 -12 q3 10 4 16z" fill="#bfe1ff"/><ellipse cx="50" cy="62" rx="32" ry="8" fill="#455a64"/><rect x="22" y="62" width="56" height="20" rx="4" fill="#90a4ae"/><rect x="22" y="78" width="56" height="6" rx="3" fill="#607d8b"/></svg>`,
+  ball:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#e8772e" stroke="#8a3d0f" stroke-width="3"/><path d="M12 50h76M50 12v76M24 22q18 28 0 56M76 22q-18 28 0 56" stroke="#8a3d0f" stroke-width="3" fill="none"/></svg>`,
+  fork:`<svg viewBox="0 0 100 100"><g transform="rotate(35 50 50)"><rect x="46" y="44" width="8" height="50" rx="4" fill="#9aa6b1"/><path d="M36 8v24q0 12 14 14q14-2 14-14V8" fill="none" stroke="#9aa6b1" stroke-width="5"/><path d="M45 8v26M55 8v26" stroke="#9aa6b1" stroke-width="4"/></g></svg>`,
+  blocks:`<svg viewBox="0 0 100 100">${lego(6,58,'#e53935')}${lego(52,22,'#f2c418')}${lego(30,38,'#1e63c8')}${lego(54,62,'#43a047')}</svg>`,
+  bottle:`<svg viewBox="0 0 100 100"><rect x="43" y="4" width="14" height="9" rx="2" fill="#1e88e5"/><path d="M44 13h12v8q12 8 12 20v48q0 6-6 6H38q-6 0-6-6V41q0-12 12-20z" fill="#e3f2fd" stroke="#64a8d8" stroke-width="2.5"/><path d="M33 48h34v41q0 5-5 5H38q-5 0-5-5z" fill="#90caf9" opacity=".8"/><rect x="32" y="56" width="36" height="14" fill="#fff" opacity=".75"/><path d="M40 28v60" stroke="#fff" stroke-width="3" opacity=".7"/></svg>`,
+  dough:`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="84" rx="42" ry="7" fill="#efe4cf"/><path d="M14 82q-4-30 20-42q14-14 32-4q22 10 20 46z" fill="#f3e2b8" stroke="#c9ad73" stroke-width="2.5"/><path d="M36 50q8-6 18-2M58 60q8 2 12 10" stroke="#d9c08a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
+  band:`<svg viewBox="0 0 100 100"><path d="M14 34Q50 40 86 68" stroke="#f48fb1" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M14 34Q48 62 86 68" stroke="#ec6f9c" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M20 18l-10 6 4-11M80 86l10-6-4 11" stroke="#8a97a8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  fence:`<svg viewBox="0 0 100 100"><rect x="4" y="44" width="92" height="6" fill="#546e7a"/><rect x="4" y="76" width="92" height="6" fill="#546e7a"/>${[12,26,40,54,68,82].map(x=>`<rect x="${x-2}" y="24" width="4" height="66" fill="#455a64"/><polygon points="${x-6},28 ${x},12 ${x+6},28" fill="#455a64"/><circle cx="${x+7}" cy="63" r="5" fill="none" stroke="#546e7a" stroke-width="2.5"/>`).join('')}</svg>`,
+  cookies:`<svg viewBox="0 0 100 100"><circle cx="36" cy="60" r="24" fill="#e9b96e" stroke="#c48a3a" stroke-width="3"/><circle cx="64" cy="44" r="24" fill="#f0c47e" stroke="#c48a3a" stroke-width="3"/>${[[56,38],[70,48],[62,54],[30,60],[42,66]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#c48a3a"/>`).join('')}<circle cx="82" cy="82" r="3" fill="#e9b96e"/><circle cx="74" cy="88" r="2" fill="#e9b96e"/></svg>`
+};
+
+/* ---------- Drobiny w naczyniu (SVG + animacja) ---------- */
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const f1=n=>n.toFixed(1);
+function jar(inner){
+  return `<svg viewBox="0 0 100 100"><line x1="16" y1="10" x2="84" y2="10" stroke="#9aa5b1" stroke-width="4" stroke-linecap="round"/>`+
+    `<path d="M20 16 V88 Q20 94 26 94 H74 Q80 94 80 88 V16" fill="#f4faff" stroke="#3f8ee0" stroke-width="3"/>${inner}</svg>`;
+}
+function solidJar(c){
+  let s='';
+  for(let r=0;r<4;r++)for(let k=0;k<5;k++){
+    const x=29+k*10.5,y=86-r*10.5,d=rnd(.18,.3);
+    s+=`<circle cx="${x}" cy="${f1(y)}" r="5" fill="${c}"><animateTransform attributeName="transform" type="translate" values="0 0;.9 -.7;-.8 .6;.6 .8;0 0" dur="${f1(d)}s" repeatCount="indefinite"/></circle>`;
+  }
+  return jar(s);
+}
+function liquidJar(c){
+  let s='';const pts=[];
+  for(let r=0;r<4;r++)for(let k=0;k<5;k++){if((r===3&&(k===0||k===3)))continue;pts.push([28+k*11+rnd(-1.5,1.5),86-r*11+rnd(-1.5,1.5)]);}
+  pts.forEach(([x,y])=>{
+    const v=[0,1,2,3].map(()=>`${f1(rnd(-4,4))} ${f1(rnd(-3.5,3.5))}`);
+    s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="5" fill="${c}"><animateTransform attributeName="transform" type="translate" values="0 0;${v.join(';')};0 0" dur="${f1(rnd(2.5,4))}s" repeatCount="indefinite"/></circle>`;
+  });
+  return jar(s);
+}
+function gasJar(c){
+  let s='';
+  for(let i=0;i<6;i++){
+    const xs=[],ys=[];
+    for(let j=0;j<5;j++){xs.push(f1(rnd(28,72)));ys.push(f1(rnd(22,86)));}
+    xs.push(xs[0]);ys.push(ys[0]);const d=f1(rnd(5,8));
+    s+=`<circle r="5" fill="${c}" cx="${xs[0]}" cy="${ys[0]}"><animate attributeName="cx" values="${xs.join(';')}" dur="${d}s" repeatCount="indefinite"/><animate attributeName="cy" values="${ys.join(';')}" dur="${d}s" repeatCount="indefinite"/></circle>`;
+  }
+  return jar(s);
+}
+const JARS={solid:solidJar,liquid:liquidJar,gas:gasJar};
+const COLORS=['#3f8ee0','#a0523d','#d84a7a'];
+
+/* ---------- Termometr (SVG) ---------- */
+const TMAX=40,TMIN=-30;
+const ty=t=>40+(TMAX-t)*4.5;
+const fmt=t=>(t<0?'−':'')+Math.abs(t)+'°C';
+function therm(t,cls){
+  let ticks='',labels='';
+  for(let v=TMIN;v<=TMAX;v++){
+    const y=ty(v),len=v%10===0?16:v%5===0?10:6;
+    ticks+=`<line x1="62" y1="${y}" x2="${62+len}" y2="${y}" stroke="#5b6b80" stroke-width="${v%10===0?1.6:1}"/>`;
+    if(v%10===0)labels+=`<text x="44" y="${y+5}" text-anchor="end" font-size="15" font-weight="${v===0?'bold':'normal'}" fill="#24324a">${Math.abs(v)}</text>`;
+  }
+  return `<svg class="therm ${cls||''}" viewBox="0 0 110 400">
+    <rect x="18" y="8" width="74" height="388" rx="30" fill="#fff" stroke="#b8c6d4" stroke-width="3"/>
+    <rect x="21" y="${ty(0)}" width="68" height="${ty(TMIN)-ty(0)+8}" fill="#e3f2fd"/>
+    <text x="72" y="28" font-size="14" font-weight="bold" fill="#5b6b80">°C</text>
+    <rect x="50" y="30" width="10" height="335" rx="5" fill="#eceff1"/>
+    <rect x="51.5" y="${ty(t)}" width="7" height="${366-ty(t)}" fill="#e53935"/>
+    <circle cx="55" cy="372" r="14" fill="#e53935"/>
+    ${ticks}${labels}
+  </svg>`;
+}
+
+/* =====================================================================
+   STACJE 1–4 (lekcje)
+   ===================================================================== */
+const LESSONS=[];
+
+/* ---------- Stacja 1: Stały, ciekły czy gazowy? ---------- */
+{
+const S='solid',L='liquid',G='gas';
+const STATES={
+  solid:{name:'Ciało stałe',rule:'Ciała stałe mają określony kształt.'},
+  liquid:{name:'Ciecz',rule:'Ciecze przyjmują kształt naczynia, w którym się znajdują.'},
+  gas:{name:'Gaz',rule:'Gazy zajmują całą dostępną przestrzeń.'}
+};
+const ITEMS=[
+  {t:'word',v:'chleb',a:S},{t:'word',v:'lód',a:S,why:'Lód to woda w stanie stałym.'},{t:'word',v:'piasek',a:S,why:'Każde ziarenko piasku to ciało stałe.'},
+  {t:'word',v:'szkło',a:S,why:'Szkło jest kruche – ale to ciało stałe.'},{t:'word',v:'kamień',a:S},{t:'word',v:'metal',a:S},
+  {t:'word',v:'wata cukrowa',a:S,why:'Wata cukrowa jest miękka, ale to ciało stałe.'},{t:'word',v:'wafel do lodów',a:S},
+  {t:'word',v:'ołówek',a:S},{t:'word',v:'gwóźdź',a:S},{t:'word',v:'miedziany drut',a:S},{t:'word',v:'plastelina',a:S,why:'Plastelina to ciało stałe plastyczne.'},
+  {t:'word',v:'kreda',a:S,why:'Kreda to ciało stałe kruche.'},{t:'word',v:'cegła',a:S,why:'Cegła to ciało stałe kruche.'},
+  {t:'word',v:'diament',a:S,why:'Diament to najtwardszy minerał na Ziemi.'},{t:'word',v:'drewniany klocek',a:S},
+  {t:'word',v:'gumka recepturka',a:S,why:'Gumka to ciało stałe sprężyste.'},{t:'word',v:'gąbka',a:S,why:'Gąbka to ciało stałe sprężyste.'},
+  {t:'word',v:'drewno',a:S,why:'Drewno to ciało stałe twarde.'},
+  {t:'word',v:'woda',a:L},{t:'word',v:'mleko',a:L},{t:'word',v:'sok',a:L},{t:'word',v:'olej',a:L},
+  {t:'word',v:'herbata',a:L},{t:'word',v:'lemoniada',a:L},{t:'word',v:'krople deszczu',a:L,why:'Deszcz to woda w stanie ciekłym.'},
+  {t:'word',v:'powietrze',a:G,why:'Powietrza nie widać, ale to gaz – można je zważyć.'},{t:'word',v:'para wodna',a:G,why:'Para wodna to woda w stanie gazowym.'},
+  {t:'word',v:'gaz ziemny',a:G},{t:'word',v:'hel w balonie',a:G,why:'Hel wypełnia cały balon – to gaz.'},
+  {t:'word',v:'bąbelki w wodzie gazowanej',a:G,why:'Bąbelki to gaz. Woda wokół nich to ciecz.'},{t:'word',v:'powietrze w piłce plażowej',a:G},
+  {t:'desc',v:'Ma określony kształt.',a:S},
+  {t:'desc',v:'Samo nie zmienia kształtu. Trzeba je złamać lub zgnieść.',a:S},
+  {t:'desc',v:'Kruche – rozpada się na kawałki.',a:S,why:'Kruche są niektóre ciała stałe, np. kreda i cegła.'},
+  {t:'desc',v:'Plastyczne – można ulepić z niego dowolny kształt.',a:S,why:'Plastyczne są niektóre ciała stałe, np. plastelina.'},
+  {t:'desc',v:'Sprężyste – po zgnieceniu wraca do dawnego kształtu.',a:S,why:'Sprężyste są niektóre ciała stałe, np. gumka do ścierania.'},
+  {t:'desc',v:'Twarde – nie zmienia kształtu nawet pod uderzeniem młotka.',a:S,why:'Twarde są niektóre ciała stałe, np. diament.'},
+  {t:'desc',v:'Przyjmuje kształt naczynia, w którym się znajduje.',a:L},
+  {t:'desc',v:'Po przelaniu do innego naczynia jest jej tyle samo.',a:L},
+  {t:'desc',v:'Można ją przelać ze szklanki do butelki.',a:L},
+  {t:'desc',v:'W szklance ma kształt szklanki, a w butelce – kształt butelki.',a:L},
+  {t:'desc',v:'Zajmuje całą dostępną przestrzeń.',a:G},
+  {t:'desc',v:'Gdy balon pęknie, rozprzestrzenia się w całym pokoju.',a:G},
+  {t:'desc',v:'Jest niewidoczne, ale wypełnia cały balon.',a:G},
+  {t:'desc',v:'Jest ściśliwe – można je ścisnąć.',a:G,why:'Gazy są ściśliwe. Ciała stałe i ciecze są nieściśliwe.'},
+  {t:'desc',v:'Ta sama ilość może wypełnić mały balon i cały pokój.',a:G},
+  {t:'desc',v:'Nie ma określonego kształtu i wypełnia całą dostępną przestrzeń.',a:G},
+  {t:'pic',v:'ice',cap:'kostka lodu',a:S,why:'Lód to woda w stanie stałym.'},{t:'pic',v:'brick',cap:'cegła',a:S},{t:'pic',v:'chalk',cap:'kreda',a:S},
+  {t:'pic',v:'diamond',cap:'diament',a:S},{t:'pic',v:'bell',cap:'dzwonek z metalu',a:S},{t:'pic',v:'plasticine',cap:'plastelina',a:S},
+  {t:'pic',v:'eraser',cap:'gumka do ścierania',a:S},{t:'pic',v:'wood',cap:'drewniany klocek',a:S},{t:'pic',v:'spring',cap:'sprężyna',a:S},
+  {t:'pic',v:'nail',cap:'gwóźdź',a:S},{t:'pic',v:'stone',cap:'kamień',a:S},
+  {t:'pic',v:'water',cap:'woda',a:L},{t:'pic',v:'milk',cap:'mleko',a:L},{t:'pic',v:'juice',cap:'sok',a:L},
+  {t:'pic',v:'oil',cap:'olej',a:L},{t:'pic',v:'drop',cap:'kropla wody',a:L},
+  {t:'pic',v:'balloonG',cap:'powietrze w balonie',a:G},{t:'pic',v:'balloonB',cap:'hel w balonie',a:G},
+  {t:'pic',v:'kettle',cap:'para wodna',a:G,why:'Para wodna to woda w stanie gazowym.'},{t:'pic',v:'burner',cap:'gaz ziemny',a:G}
+];
+const Q={word:'W jakim stanie skupienia to jest?',desc:'Co tak się zachowuje?',pic:'Co widzisz na obrazku? W jakim to stanie?'};
+const K={word:'NAZWA',desc:'OPIS',pic:'OBRAZEK'};
+// część = 2 karty z każdego stanu (+ ewentualnie 1 losowa)
+const part=(t,extra)=>{
+  const base=[S,L,G].flatMap(st=>pick(ITEMS.filter(i=>i.t===t&&i.a===st),2));
+  return shuffle([...base,...pick(ITEMS.filter(i=>i.t===t&&!base.includes(i)),extra)]);
+};
+LESSONS.push({
+  name:'Stały, ciekły czy gazowy?',win:'Brawo, mistrzu materii!',
+  def:`<div class="def-h">🔎 Co to jest materia?</div><b>Materia</b> to wszystko, co można <b>zważyć</b> i co <b>zajmuje miejsce</b>.<br>
+    Występuje w trzech stanach skupienia: <span class="c-s">stałym</span>, <span class="c-l">ciekłym</span> i <span class="c-g">gazowym</span>.`,
+  more:'Dowiedz się więcej ›',
+  intro:`<div class="icons">🧊💧🎈</div><p>Materia występuje w <b>trzech stanach skupienia</b>.</p><p>Przeciągnij kartę do właściwego pudełka<br>albo kliknij pudełko.</p>`,
+  note:'20 kart w 3 częściach: obrazki → nazwy → opisy.',
+  parts:['Część 1 · Obrazki','Część 2 · Nazwy','Część 3 · Opisy'],
+  bins:[[S,'🧊','Ciało stałe','stan stały'],[L,'💧','Ciecz','stan ciekły'],[G,'🎈','Gaz','stan gazowy']],
+  build:()=>[part('pic',1),part('word',1),part('desc',0)].flatMap((p,n)=>p.map(i=>({...i,part:n}))),
+  view(c){
+    const html=c.t==='word'?`<div class="word">${c.v}</div>`:c.t==='desc'?`<div class="desc">${c.v}</div>`:PICS[c.v]+`<div class="cap">${c.cap}</div>`;
+    return {q:Q[c.t],kind:K[c.t],cls:'dc',html};
+  },
+  explain(c){
+    const label=c.t==='word'?`„${c.v}”`:c.t==='pic'?`„${c.cap}”`:'Ten opis';
+    const verb=c.t==='desc'?'pasuje do:':'to:';
+    return {f:c.a,msg:`<div>Prawie! ${label} ${verb} <b class="ans">${STATES[c.a].name}</b></div><div style="margin-top:6px">${c.why||STATES[c.a].rule}</div>`};
+  }
+});
+}
+
+/* ---------- Stacja 2: Gdzie są drobiny? ---------- */
+{
+const S='solid',L='liquid',G='gas';
+const STATES={
+  solid:{name:'Ciało stałe',rule:'W ciałach stałych drobiny są bardzo blisko siebie, są silnie związane i tylko drgają.'},
+  liquid:{name:'Ciecz',rule:'W cieczach drobiny są blisko siebie, ale mogą się swobodnie przemieszczać.'},
+  gas:{name:'Gaz',rule:'W gazach drobiny są daleko od siebie i swobodnie się poruszają.'}
+};
+const ITEMS=[
+  {t:'anim',v:S,c:0,a:S,why:'Drobiny ułożone w równej kratce, które tylko drgają – to ciało stałe.'},
+  {t:'anim',v:S,c:1,a:S,why:'Drobiny ułożone w równej kratce, które tylko drgają – to ciało stałe.'},
+  {t:'anim',v:L,c:0,a:L,why:'Drobiny blisko siebie, które się przesuwają – to ciecz.'},
+  {t:'anim',v:L,c:2,a:L,why:'Drobiny blisko siebie, które się przesuwają – to ciecz.'},
+  {t:'anim',v:G,c:0,a:G,why:'Drobiny daleko od siebie, które latają po całym naczyniu – to gaz.'},
+  {t:'anim',v:G,c:2,a:G,why:'Drobiny daleko od siebie, które latają po całym naczyniu – to gaz.'},
+  {t:'desc',v:'Drobiny są ułożone bardzo blisko siebie i są silnie ze sobą związane.',a:S},
+  {t:'desc',v:'Drobiny nie mogą się swobodnie poruszać – jedynie drgają.',a:S},
+  {t:'desc',v:'Drobiny nie zmieniają swojego położenia.',a:S},
+  {t:'desc',v:'Wokół drobin nie ma wolnych przestrzeni.',a:S,why:'W ciele stałym drobiny są bardzo blisko – nie ma wokół nich wolnych przestrzeni.'},
+  {t:'desc',v:'Drobiny są silnie związane, dlatego ma określony kształt.',a:S},
+  {t:'desc',v:'Drobiny są blisko siebie, ale nie są związane tak silnie jak w ciałach stałych.',a:L},
+  {t:'desc',v:'Drobiny są blisko siebie i mogą się swobodnie przemieszczać.',a:L},
+  {t:'desc',v:'Drobiny są słabo ze sobą związane.',a:L,why:'W cieczach drobiny są słabo związane. W ciałach stałych – silnie, a w gazach wcale.'},
+  {t:'desc',v:'Wokół drobin jest bardzo mało wolnych przestrzeni.',a:L,why:'W cieczy drobiny są bliżej siebie niż w gazie – wokół nich jest bardzo mało wolnych przestrzeni.'},
+  {t:'desc',v:'Drobiny mogą się przemieszczać, ale nie da się tego ścisnąć.',a:L,why:'Ciecz jest nieściśliwa, choć jej drobiny się poruszają.'},
+  {t:'desc',v:'Drobiny znajdują się daleko od siebie.',a:G},
+  {t:'desc',v:'Drobiny nie są ze sobą związane.',a:G},
+  {t:'desc',v:'Między drobinami jest dużo wolnych przestrzeni – dlatego można to ścisnąć.',a:G,why:'Gaz jest ściśliwy, bo między jego drobinami jest dużo wolnego miejsca.'},
+  {t:'desc',v:'Drobiny zajmują całą dostępną przestrzeń.',a:G},
+  {t:'desc',v:'Drobiny są daleko od siebie i swobodnie się poruszają.',a:G},
+  {t:'ex',i:'🪵',v:'Kawałka drewna nie da się ścisnąć w dłoni.',a:S,why:'Drewno to ciało stałe – jego drobiny są bardzo blisko siebie.'},
+  {t:'ex',i:'🧱',v:'Cegła ma określony kształt – jej drobiny trzymają się mocno.',a:S},
+  {t:'ex',i:'🪨',v:'Drobiny kamienia tylko delikatnie drgają.',a:S},
+  {t:'ex',i:'🧊',v:'Kostka lodu nie zmienia kształtu w pudełku.',a:S,why:'Lód to ciało stałe – jego drobiny nie zmieniają położenia.'},
+  {t:'ex',i:'🧃',v:'Sok z malin sam miesza się z wodą.',a:L,why:'Drobiny soku i wody ciągle się poruszają, dlatego same się mieszają.'},
+  {t:'ex',i:'💉',v:'Wody w zatkanej strzykawce nie da się ścisnąć.',a:L,why:'Woda to ciecz – jej drobiny są blisko siebie, dlatego jest nieściśliwa.'},
+  {t:'ex',i:'🫐',v:'Kropla soku z jagód powoli barwi całą wodę w szklance.',a:L,why:'Drobiny soku powoli przemieszczają się między drobinami wody.'},
+  {t:'ex',i:'🥛',v:'Mleko przelane do kubka ma kształt kubka.',a:L,why:'Drobiny cieczy mogą się przemieszczać, dlatego ciecz przyjmuje kształt naczynia.'},
+  {t:'ex',i:'🌸',v:'Zapach perfum rozchodzi się po całym pokoju.',a:G,why:'Drobiny perfum – już jako gaz – mieszają się z drobinami powietrza.'},
+  {t:'ex',i:'🍰',v:'W swoim pokoju czujesz zapach ciasta z kuchni.',a:G,why:'Drobiny zapachu są w powietrzu i swobodnie się poruszają – aż do Twojego nosa.'},
+  {t:'ex',i:'💉',v:'Powietrze w zatkanej strzykawce można ścisnąć.',a:G,why:'Powietrze to gaz – między jego drobinami jest dużo wolnych przestrzeni.'},
+  {t:'ex',i:'💐',v:'Czujesz zapach kwiatów, choć nie widzisz drobin.',a:G,why:'Drobiny zapachu w powietrzu (gaz) przenoszą zapach do Twojego nosa.'},
+  {t:'ex',i:'👟',v:'Zapach butów dotarł do nosa dziewczynki.',a:G,why:'Drobiny gazu poruszają się i rozchodzą po całym pomieszczeniu.'}
+];
+const Q={anim:'Gdzie drobiny tak się zachowują?',desc:'Do czego pasuje to zdanie?',ex:'Drobiny czego tu działają?'};
+const K={anim:'DROBINY',desc:'ZDANIE',ex:'PRZYKŁAD'};
+const part=(t,n)=>shuffle([S,L,G].flatMap(st=>pick(ITEMS.filter(i=>i.t===t&&i.a===st),n)));
+LESSONS.push({
+  name:'Gdzie są drobiny?',win:'Brawo, znawco drobin!',
+  def:`<div class="def-h">🔎 Co to są drobiny?</div>Materia jest zbudowana z bardzo małych, niewidocznych ziarenek – <b>drobin</b>.<br>
+    W ciałach stałych, cieczach i gazach drobiny są ułożone <b>inaczej</b>.`,
+  more:'Dowiedz się więcej ›',
+  intro:()=>`<div class="jars">${solidJar(COLORS[0])}${liquidJar(COLORS[0])}${gasJar(COLORS[0])}</div><p>Materia jest zbudowana z <b>drobin</b>.<br>W ciałach stałych, cieczach i gazach drobiny są ułożone inaczej.</p><p>Przeciągnij kartę do właściwego pudełka<br>albo kliknij pudełko.</p>`,
+  note:'15 kart w 3 częściach: przykłady → drobiny → zdania.',
+  parts:['Część 1 · Przykłady','Część 2 · Drobiny w ruchu','Część 3 · Zdania'],
+  bins:[[S,'🧊','Ciało stałe','drobiny ciał stałych'],[L,'💧','Ciecz','drobiny cieczy'],[G,'🎈','Gaz','drobiny gazów']],
+  build:()=>[part('ex',2),part('anim',1),part('desc',2)].flatMap((p,n)=>p.map(i=>({...i,part:n}))),
+  view(c){
+    const html=c.t==='anim'?JARS[c.v](COLORS[c.c]):c.t==='ex'?`<div class="ex-ico">${c.i}</div><div class="desc">${c.v}</div>`:`<div class="desc">${c.v}</div>`;
+    return {q:Q[c.t],kind:K[c.t],cls:'dc',html};
+  },
+  explain(c){
+    const label=c.t==='anim'?'Te drobiny':c.t==='desc'?'To zdanie':'Ten przykład';
+    return {f:c.a,msg:`<div>Prawie! ${label} pasuje do: <b class="ans">${STATES[c.a].name}</b></div><div style="margin-top:6px">${c.why||STATES[c.a].rule}</div>`};
+  }
+});
+}
+
+/* ---------- Stacja 3: Woda w trzech stanach ---------- */
+{
+const S='S',L='L',G='G';
+const STATE={S:{ico:'🧊',name:'Stały',sub:'lód'},L:{ico:'💧',name:'Ciekły',sub:'woda'},G:{ico:'♨️',name:'Gazowy',sub:'para wodna'}};
+const STAN=[
+  {e:'🏔️',v:'Góra lodowa na biegunie',a:S},
+  {e:'❄️',v:'Śnieg na dachu',a:S},
+  {e:'🌨️',v:'Grad',a:S,why:'Grad to małe kulki <b>lodu</b> – woda w stanie stałym.'},
+  {e:'🧊',v:'Sople lodu',a:S},
+  {e:'🌱',v:'Krople wody na trawie',a:L},
+  {e:'🌧️',v:'Deszcz',a:L},
+  {e:'🏞️',v:'Woda w rzece latem',a:L},
+  {e:'🚰',v:'Woda płynąca z kranu',a:L},
+  {e:'🌫️',v:'Mgiełka nad czajnikiem',a:L,why:'Para wodna jest <b>niewidoczna</b>. Mgiełka, którą widzisz, to malutkie kropelki – <b>skroplona</b> para wodna, czyli ciecz.'},
+  {e:'💨',v:'Para wodna w powietrzu',a:G},
+  {e:'🛁',v:'Para wodna nad wodą w wannie',a:G},
+  {e:'👕',v:'Mokre pranie schnie. Woda z niego zmienia się w…',a:G,why:'Pranie schnie, bo woda zamienia się w <b>parę wodną</b> – stan gazowy.'},
+];
+const TEMP=[
+  {e:'🍾',v:'Butelka z wodą w zamrażarce',t:-18},
+  {e:'🌧️',v:'Kałuża na chodniku',t:12},
+  {e:'🏠',v:'Śnieg na dachu',t:-4},
+  {e:'🧊',v:'Sople lodu w słońcu',t:8},
+  {e:'🏞️',v:'Jezioro zimą',t:-15},
+  {e:'🌊',v:'Rzeka latem',t:25},
+  {e:'⛄',v:'Bałwan w ciepły dzień',t:10},
+  {e:'🐶',v:'Miska z wodą dla psa na balkonie',t:-7},
+  {e:'🪣',v:'Wiadro z wodą w ogrodzie',t:-2},
+  {e:'🧊',v:'Kostka lodu na stole w pokoju',t:21},
+];
+const READ=[25,-10,15,-5,30,-20,10,35,-15,5,-25,23,-8,18,-12,0];
+const TN=[
+  {v:'Gdy termometr pokazuje 25°C, kałuża na chodniku po jakimś czasie wyparuje.',a:true,why:'Woda zmienia się w parę wodną w każdej temperaturze – w ciepły dzień szybko.'},
+  {v:'Gdy termometr pokazuje −4°C, śnieg na dachu się nie roztopi.',a:true,why:'−4°C to temperatura <b>ujemna</b>, poniżej 0°C. Śnieg zostaje w stanie stałym.'},
+  {v:'Gdy termometr pokazuje −10°C, woda w butelce pozostanie cieczą.',a:false,why:'Poniżej 0°C woda <b>zamarza</b> i zmienia się w lód.'},
+  {v:'Parę wodną w powietrzu dobrze widać.',a:false,why:'Para wodna jest <b>niewidoczna</b>. Widoczna mgiełka to skroplona para wodna.'},
+  {v:'Para wodna powstaje tylko wtedy, gdy jest gorąco.',a:false,why:'Para wodna powstaje <b>w każdej temperaturze</b>. Im cieplej, tym jest jej więcej.'},
+  {v:'Im wyższa temperatura, tym więcej jest pary wodnej.',a:true},
+  {v:'Lód to woda w stanie stałym.',a:true},
+  {v:'Grad to woda w stanie ciekłym.',a:false,why:'Grad to kulki <b>lodu</b> – woda w stanie stałym.'},
+  {v:'W temperaturze 0°C woda może być w dwóch stanach: stałym i ciekłym.',a:true},
+  {v:'Woda do picia jest bezbarwna, czyli nie ma koloru.',a:true},
+  {v:'Woda do picia ma silny zapach.',a:false,why:'Woda do picia jest <b>bezwonna</b>, czyli nie ma zapachu.'},
+  {v:'Wydychamy parę wodną. Zimą widać ją jako mgiełkę.',a:true,why:'W zimnym powietrzu para wodna z oddechu <b>skrapla się</b> w mgiełkę.'},
+  {v:'Temperaturę mierzymy termometrem w stopniach Celsjusza.',a:true},
+  {v:'−5°C to temperatura dodatnia.',a:false,why:'Ze znakiem <b>minus</b> = temperatura <b>ujemna</b>, poniżej 0°C.'},
+];
+function readOptions(t){
+  const opts=[t];
+  if(t!==0)opts.push(-t);
+  for(const d of [5,-5,10,-10]){
+    if(opts.length>=3)break;
+    const v=t+d;
+    if(v<=TMAX&&v>=TMIN&&!opts.includes(v))opts.push(v);
+  }
+  return shuffle(opts);
+}
+LESSONS.push({
+  name:'Woda w trzech stanach',win:'Brawo, mistrzu wody!',
+  def:`Poniżej <b>0°C</b> woda to <span class="c-s">lód</span>, powyżej <b>0°C</b> – <span class="c-l">ciecz</span>.<br>
+    <span class="c-g">Para wodna</span> powstaje w każdej temperaturze i jest <b>niewidoczna</b>.`,
+  intro:`<div class="icons">🧊💧♨️</div><p>Lód, woda i para wodna.<br>Co pokazuje <b>termometr</b> 🌡️?</p>`,
+  note:'16 zadań w 4 częściach.',
+  parts:['Część 1 · Jaki stan skupienia?','Część 2 · Termometr','Część 3 · Lód czy woda?','Część 4 · Tak czy nie?'],
+  build(){
+    const st=[S,L,G].map(s=>shuffle(STAN.filter(i=>i.a===s))[0]);
+    const rest=shuffle(STAN.filter(i=>!st.includes(i)))[0];
+    const p1=shuffle([...st,rest]).map(i=>({k:'stan',...i}));
+    const pos=pick(READ.filter(t=>t>=0),2),neg=pick(READ.filter(t=>t<0),2);
+    const p2=shuffle([...pos,...neg]).map(t=>({k:'read',t}));
+    const p3=shuffle([...pick(TEMP.filter(i=>i.t<0),2),...pick(TEMP.filter(i=>i.t>0),2)]).map(i=>({k:'temp',...i,a:i.t<0?S:L}));
+    const p4=shuffle([...pick(TN.filter(i=>i.a),2),...pick(TN.filter(i=>!i.a),2)]).map(i=>({k:'tn',...i}));
+    return [p1,p2,p3,p4].flatMap((p,n)=>p.map(i=>({...i,part:n})));
+  },
+  want:c=>c.k==='read'?c.t:c.a,
+  view(c){
+    if(c.k==='stan')return {q:'W jakim stanie skupienia jest woda?',cls:'wc',
+      html:`<div class="col"><div class="emo">${c.e}</div><div class="txt">${c.v}</div></div>`,
+      btns:[S,L,G].map(s=>({cls:s,val:s,html:`<span class="ico">${STATE[s].ico}</span>${STATE[s].name}<small>${STATE[s].sub}</small>`}))};
+    if(c.k==='read')return {q:'Ile stopni pokazuje termometr?',cls:'wc',html:therm(c.t),
+      btns:readOptions(c.t).map(v=>({cls:'num',val:v,html:fmt(v)}))};
+    if(c.k==='temp')return {q:'Lód czy woda?',cls:'wc',
+      html:`${therm(c.t,'small')}<div class="col"><div class="emo">${c.e}</div><div class="txt">${c.v}</div><div class="tbig ${c.t<0?'neg':''}">${fmt(c.t)}</div></div>`,
+      btns:[S,L].map(s=>({cls:s,val:s,html:`<span class="ico">${STATE[s].ico}</span>${s===S?'Lód':'Woda'}<small>stan ${s===S?'stały':'ciekły'}</small>`}))};
+    return {q:'Prawda czy nie?',cls:'wc',html:`<div class="sent">${c.v}</div>`,
+      btns:[{cls:'yes',val:true,html:'<span class="ico">👍</span>Tak'},{cls:'no',val:false,html:'<span class="ico">👎</span>Nie'}]};
+  },
+  explain(c){
+    if(c.k==='stan')return {f:c.a,msg:`<div>Prawie! „${c.v}” to stan <b class="big">${STATE[c.a].name.toLowerCase()}</b> (${STATE[c.a].sub}).</div>`+(c.why?`<div style="margin-top:6px">${c.why}</div>`:'')};
+    if(c.k==='read'){
+      const where=c.t>0?'<b>nad</b> zerem – temperatura <b style="color:#c62828">dodatnia</b>':c.t<0?'<b>pod</b> zerem – temperatura <b style="color:#1565c0">ujemna</b>, piszemy <b>minus</b>':'dokładnie na <b>zerze</b>';
+      return {f:'T',msg:`<div>Termometr pokazuje <b class="big">${fmt(c.t)}</b>.</div><div style="margin-top:6px">Czerwony słupek kończy się ${where}.</div>`};
+    }
+    if(c.k==='temp'){
+      const m=c.t<0
+        ?`${fmt(c.t)} to temperatura <b style="color:#1565c0">ujemna</b> (poniżej 0°C). Woda zamarza – to <b class="big">lód</b>.`
+        :`${fmt(c.t)} to temperatura <b style="color:#c62828">dodatnia</b> (powyżej 0°C). Lód topnieje – to <b class="big">woda</b>.`;
+      return {f:c.a,msg:`<div>${m}</div>`};
+    }
+    return {f:null,msg:`<div>Prawidłowa odpowiedź: <b class="big">${c.a?'Tak':'Nie'}</b>.</div>`+(c.why?`<div style="margin-top:6px">${c.why}</div>`:'')};
+  }
+});
+}
+
+/* ---------- Stacja 4: Zmiany stanów wody ---------- */
+{
+const CH={
+  PAR:{name:'Parowanie',arr:'💧→♨️',wt:'woda → para wodna',def:'zamiana cieczy w gaz'},
+  SKR:{name:'Skraplanie',arr:'♨️→💧',wt:'para wodna → woda',def:'zamiana gazu w ciecz'},
+  KRZ:{name:'Krzepnięcie',arr:'💧→🧊',wt:'woda → lód',def:'zamiana cieczy w ciało stałe'},
+  TOP:{name:'Topnienie',arr:'🧊→💧',wt:'lód → woda',def:'zamiana ciała stałego w ciecz'},
+};
+const KEYS=['PAR','SKR','KRZ','TOP'];
+const FROMTO={PAR:['💧 ciecz','♨️ gaz'],SKR:['♨️ gaz','💧 ciecz'],KRZ:['💧 ciecz','🧊 ciało stałe'],TOP:['🧊 ciało stałe','💧 ciecz']};
+const SCENES=[
+  {e:'👕',v:'Mokre ubrania schną na sznurku.',a:'PAR'},
+  {e:'☀️',v:'Kałuża wysycha w słoneczny dzień.',a:'PAR'},
+  {e:'💇',v:'Suszysz mokre włosy suszarką.',a:'PAR'},
+  {e:'🏖️',v:'Mokry ręcznik schnie na plaży.',a:'PAR'},
+  {e:'🌱',v:'Rano na trawie pojawia się rosa.',a:'SKR',why:'Para wodna z powietrza schładza się na zimnej trawie i zmienia w krople.'},
+  {e:'👓',v:'Zimą wchodzisz do ciepłego domu i okulary zaparowują.',a:'SKR',why:'Zimne okulary schładzają parę wodną z ciepłego powietrza – powstają krople.'},
+  {e:'🍲',v:'Na pokrywce garnka z gotującą się wodą są krople.',a:'SKR'},
+  {e:'🍾',v:'Na zimnej butelce wyjętej z lodówki pojawiają się krople.',a:'SKR',why:'To nie woda z butelki! To para wodna z powietrza, która skropliła się na zimnej butelce.'},
+  {e:'☕',v:'Nad gorącą herbatą widać mgiełkę.',a:'SKR',why:'Mgiełka to nie para wodna – to malutkie krople. Powstały ze skroplenia pary.'},
+  {e:'🏞️',v:'W mroźną noc na sadzawce powstaje cienka warstwa lodu.',a:'KRZ'},
+  {e:'🧊',v:'Woda w foremce w zamrażarce zmienia się w kostki lodu.',a:'KRZ'},
+  {e:'🌙',v:'W nocy był mróz i kałuża zamarzła.',a:'KRZ'},
+  {e:'🏠',v:'W słoneczny zimowy dzień z sopli na dachu kapią krople.',a:'TOP'},
+  {e:'⛄',v:'Wiosną bałwan robi się coraz mniejszy.',a:'TOP'},
+  {e:'🥤',v:'Kostka lodu w soku robi się coraz mniejsza.',a:'TOP'},
+  {e:'❄️',v:'Płatek śniegu spada na ciepłą dłoń i robi się kroplą.',a:'TOP'},
+];
+const FAST=[
+  {q:'Co wyschnie szybciej?',o:['🧺 Ręcznik rozwieszony na suszarce','🎒 Ręcznik zwinięty w plecaku'],a:0,why:'Rozwieszony ręcznik ma <b>większą powierzchnię</b> parowania.'},
+  {q:'Gdzie pranie wyschnie szybciej?',o:['🔥 Przy ciepłym kaloryferze','🥶 W zimnej piwnicy'],a:0,why:'Im <b>wyższa temperatura</b>, tym szybsze parowanie.'},
+  {q:'Gdzie pranie wyschnie szybciej?',o:['🪟 Przy otwartym oknie, gdy wieje','🚪 W zamkniętej łazience'],a:0,why:'<b>Ruch powietrza</b> przyspiesza parowanie.'},
+  {q:'Kiedy kałuża zniknie szybciej?',o:['☁️ W chłodny, pochmurny dzień','☀️ W gorący, słoneczny dzień'],a:1,why:'Im <b>wyższa temperatura</b>, tym szybsze parowanie.'},
+  {q:'Skąd woda wyparuje szybciej?',o:['🍾 Z wąskiej butelki bez korka','🍽️ Z płaskiego talerza'],a:1,why:'Na talerzu woda ma <b>większą powierzchnię</b> parowania.'},
+  {q:'Co wyschnie szybciej?',o:['💇 Włosy suszone suszarką','🛋️ Włosy, które schną same'],a:0,why:'Suszarka daje <b>ciepło</b> i <b>ruch powietrza</b> – parowanie przyspiesza.'},
+];
+const TN=[
+  {v:'Lód topnieje w temperaturze 0°C.',a:true,f:'ZERO'},
+  {v:'Woda krzepnie w temperaturze 0°C.',a:true,f:'ZERO'},
+  {v:'Gdy lód topi się w szklance, temperatura wody z lodem cały czas rośnie.',a:false,f:'ZERO',why:'Póki jest lód i woda, temperatura <b>się nie zmienia</b> – wynosi 0°C, aż cały lód się stopi.'},
+  {v:'Woda paruje tylko wtedy, gdy się gotuje.',a:false,f:'FAST',why:'Woda paruje <b>w każdej temperaturze</b>. Gdy się gotuje – paruje bardzo szybko.'},
+  {v:'Woda wrze w temperaturze 100°C.',a:true,f:'BOIL'},
+  {v:'Gdy woda wrze, większy płomień ugotuje obiad szybciej.',a:false,f:'BOIL',why:'Wrząca woda <b>nie zrobi się cieplejsza</b> niż 100°C. Dlatego warto zmniejszyć płomień.'},
+  {v:'Mgiełka nad gorącą herbatą to para wodna.',a:false,f:'DROP',why:'Para wodna jest niewidoczna. Mgiełka to <b>malutkie krople</b> – skroplona para.'},
+  {v:'Para wodna skrapla się, gdy zostanie schłodzona.',a:true,f:'DROP'},
+  {v:'Parowanie to zamiana gazu w ciecz.',a:false,f:'PAR',why:'Parowanie to zamiana <b>cieczy w gaz</b>. Gaz w ciecz – to skraplanie.'},
+  {v:'Topnienie to zamiana ciała stałego w ciecz.',a:true,f:'TOP'},
+];
+const CYCLE=[
+  {e:'☀️',v:'Woda paruje z mórz, jezior, gleby i roślin.'},
+  {e:'☁️',v:'Para wodna wysoko się ochładza i skrapla – powstają chmury.'},
+  {e:'🌧️',v:'Z chmur spadają opady: deszcz lub śnieg.'},
+  {e:'🏔️',v:'Śnieg topnieje, woda wsiąka w glebę.'},
+  {e:'🌊',v:'Woda spływa do rzek, mórz i oceanów.'},
+];
+const CYQ=[
+  {e:'🌊',v:'Słońce ogrzewa wodę w morzu. Woda zmienia się w parę wodną i unosi się w górę.',a:'PAR'},
+  {e:'☁️',v:'Wysoko para wodna się ochładza i zmienia w małe krople. Tak powstają chmury.',a:'SKR'},
+  {e:'🌨️',v:'Gdy jest bardzo zimno, krople w chmurze zmieniają się w kryształki lodu.',a:'KRZ'},
+  {e:'🏔️',v:'Wiosną śnieg w górach zmienia się w wodę, która spływa do rzek.',a:'TOP'},
+];
+const chBtn=(k,withArr)=>({cls:k,val:k,html:(withArr?`<span class="ico">${CH[k].arr}</span><span class="ft">${CH[k].wt}</span>`:'')+CH[k].name});
+LESSONS.push({
+  name:'Zmiany stanów wody',win:'Brawo, mistrzu przemian!',
+  def:`<b style="color:var(--par)">Parowanie</b> 💧→♨️ · <b style="color:var(--skr)">Skraplanie</b> ♨️→💧<br>
+    <b style="color:var(--krz)">Krzepnięcie</b> 💧→🧊 · <b style="color:var(--top)">Topnienie</b> 🧊→💧`,
+  intro:`<div class="icons">🧊💧♨️</div><p>Woda <b>paruje</b>, <b>skrapla się</b>,<br><b>krzepnie</b> i <b>topnieje</b>.</p>`,
+  note:'16 zadań w 4 częściach.',
+  parts:['Część 1 · Co się dzieje?','Część 2 · Schemat','Część 3 · Szybciej? Tak czy nie?','Część 4 · Obieg wody'],
+  build(){
+    const p1=shuffle(KEYS.map(k=>pick(SCENES.filter(s=>s.a===k),1)[0])).map(s=>({k:'scene',...s}));
+    const ks=shuffle([...KEYS]);
+    const p2=shuffle([{k:'name',a:ks[0]},{k:'name',a:ks[1]},{k:'dir',a:ks[2]},{k:'dir',a:ks[3]}]);
+    const p3=shuffle([...pick(FAST,2).map(i=>({k:'fast',...i})),
+      {k:'tn',...pick(TN.filter(i=>i.a),1)[0]},{k:'tn',...pick(TN.filter(i=>!i.a),1)[0]}]);
+    const p4=[{k:'order'},...pick(CYQ,3).map(i=>({k:'cyq',...i}))];
+    return [p1,p2,p3,p4].flatMap((p,n)=>p.map(i=>({...i,part:n})));
+  },
+  view(c){
+    if(c.k==='scene'||c.k==='cyq')return {q:c.k==='scene'?'Jaka to zmiana stanu skupienia?':'Co tu się dzieje z wodą?',cls:'zc',
+      html:`<div class="emo">${c.e}</div><div class="txt">${c.v}</div>`,btns:KEYS.map(k=>chBtn(k,true)),layout:'four'};
+    if(c.k==='name'){const [f,t]=FROMTO[c.a];return {q:'Jak nazywa się ta zmiana?',cls:'zc',
+      html:`<div class="arrow"><span>${f}</span><span>➜</span><span>${t}</span></div>`,btns:KEYS.map(k=>chBtn(k,false)),layout:'four'};}
+    if(c.k==='dir')return {q:'Z czego w co?',cls:'zc',
+      html:`<div class="big" style="color:var(--${c.a.toLowerCase()})">${CH[c.a].name}</div>`,
+      btns:shuffle([...KEYS]).map(k=>({cls:'opt',val:k,html:`<span class="ico">${CH[k].arr}</span><small>${FROMTO[k][0].slice(3)} → ${FROMTO[k][1].slice(3)}</small>`})),layout:'four'};
+    if(c.k==='fast')return {q:c.q,cls:'zc',html:`<div class="emo">💨</div><div class="sent">Kiedy woda paruje szybciej?</div>`,
+      btns:c.o.map((o,i)=>({cls:'opt',val:i,html:o}))};
+    if(c.k==='tn')return {q:'Prawda czy nie?',cls:'zc',html:`<div class="sent">${c.v}</div>`,
+      btns:[{cls:'yes',val:true,html:'<span class="ico">👍</span>Tak'},{cls:'no',val:false,html:'<span class="ico">👎</span>Nie'}]};
+    // order: ułóż obieg wody
+    c.placed=c.placed||1;c.miss=c.miss||false;
+    return {q:'Ułóż obieg wody po kolei.',cls:'zc',
+      html:`<div class="slots">${CYCLE.map((s,i)=>`<div class="slot ${i<c.placed?'on':''}" data-i="${i}"><b>${i+1}.</b>${i<c.placed?s.e+' '+s.v:''}</div>`).join('')}</div>`,
+      btns:shuffle(CYCLE.map((s,i)=>i).filter(i=>i>=c.placed)).map(i=>({cls:'step',val:i,tap:true,html:`<span class="ico">${CYCLE[i].e}</span>${CYCLE[i].v}`})),layout:'list'};
+  },
+  tap(i,el){
+    const c=cur;
+    if(i===c.placed){
+      sndGood();
+      const slot=$('stage').querySelector(`.slot[data-i="${i}"]`);
+      slot.classList.add('on');slot.innerHTML=`<b>${i+1}.</b>${CYCLE[i].e} ${CYCLE[i].v}`;
+      el.remove();c.placed++;
+      if(c.placed===CYCLE.length){
+        done++;
+        if(!c.miss){gotStar();toast('Brawo! Bez błędu!');}else toast('Gotowe!');
+        later(nextCard,1100);
+      }
+    }else{
+      sndBad();c.miss=true;shake(el);toast('Co jest wcześniej?',true);
+    }
+  },
+  explain(c){
+    if(c.k==='scene'||c.k==='cyq'){const h=CH[c.a];
+      return {f:c.a,msg:`<div>To <b class="big">${h.name.toLowerCase()}</b> ${h.arr} – ${h.def}.</div>`+(c.why?`<div style="margin-top:6px">${c.why}</div>`:'')};}
+    if(c.k==='name'||c.k==='dir'){const h=CH[c.a];
+      return {f:c.a,msg:`<div><b class="big">${h.name}</b> to ${h.def}: ${FROMTO[c.a][0]} ➜ ${FROMTO[c.a][1]}.</div>`};}
+    if(c.k==='fast')return {f:'FAST',msg:`<div>Szybciej: <b class="big">${c.o[c.a]}</b></div><div style="margin-top:6px">${c.why}</div>`};
+    return {f:c.f,msg:`<div>Prawidłowa odpowiedź: <b class="big">${c.a?'Tak':'Nie'}</b>.</div>`+(c.why?`<div style="margin-top:6px">${c.why}</div>`:'')};
+  }
+});
+}
+
+/* =====================================================================
+   SILNIK LEKCJI (wspólny dla stacji 1–4)
+   ===================================================================== */
+let LS=null,li=0,run=0;
+let queue=[],cur=null,cardEl=null,locked=false,firstTry=0,total=0,done=0,dx=0,dy=0;
+const later=(fn,ms)=>{const r=run;setTimeout(()=>{if(r===run)fn();},ms);};
+const shake=el=>{if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');};
+const binEls=()=>[...$('answers').querySelectorAll('.bin')];
+function gotStar(){firstTry++;$('pScore').textContent='⭐ '+firstTry;}
+function toast(txt,bad){
+  const t=$('toast');t.textContent=txt;t.classList.toggle('bad',!!bad);t.classList.add('show');
+  clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),800);
+}
+
+function openLesson(i){
+  run++;li=i;LS=LESSONS[i];show('play');
+  $('pTitle').textContent=LS.name;
+  $('def').innerHTML=LS.def+` <a href="#" class="more" id="moreLink">${LS.more||'Ściąga ›'}</a>`;
+  $('moreLink').onclick=openInfo;
+  $('play').classList.toggle('binmode',!!LS.bins);
+  $('stage').querySelectorAll('.card').forEach(c=>c.remove());cardEl=null;cur=null;
+  $('answers').innerHTML='';$('answers').className=LS.bins?'bins':'answers';
+  $('part').textContent='';$('question').textContent='';
+  $('pScore').textContent='⭐ 0';$('bar').style.width='0';
+  $('inTag').textContent=`Stacja ${i+1} z 5`;
+  $('inTitle').textContent=LS.name;
+  $('inBody').innerHTML=typeof LS.intro==='function'?LS.intro():LS.intro;
+  $('inNote').innerHTML=LS.note+'<br>Przycisk ℹ️ pokazuje ściągę.';
+  $('inOv').classList.remove('hidden');
+}
+
+function startLesson(){
+  run++;
+  queue=LS.build().map(x=>({...x,retry:false}));total=queue.length;firstTry=0;done=0;cur=null;
+  $('pScore').textContent='⭐ 0';
+  const box=$('answers');box.innerHTML='';box.style.gridTemplateColumns='';
+  if(LS.bins){
+    box.className='bins';
+    box.innerHTML=LS.bins.map(([st,ico,name,sub])=>`<div class="bin ${st}" data-state="${st}"><span class="count">0</span><span class="ico">${ico}</span>${name}<small>${sub}</small></div>`).join('');
+    binEls().forEach(b=>b.onclick=()=>answer(b.dataset.state));
+  }
+  $('inOv').classList.add('hidden');$('endOv').classList.add('hidden');
+  nextCard();
+}
+
+function nextCard(){
+  const old=$('stage').querySelector('.card');if(old)old.remove();cardEl=null;
+  updateBar();
+  if(!queue.length){finish();return;}
+  cur=queue.shift();locked=false;dx=dy=0;
+  const c=cur,v=LS.view(c);
+  $('part').textContent=LS.parts[c.part]||'';
+  $('question').textContent=v.q;
+  const kind=[v.kind,c.retry&&'jeszcze raz'].filter(Boolean).join(' · ');
+  const card=document.createElement('div');card.className='card pop '+v.cls+(kind&&!LS.bins?' hask':'');
+  card.innerHTML=(kind?`<span class="kind">${kind.toUpperCase()}</span>`:'')+v.html;
+  card.addEventListener('animationend',()=>card.classList.remove('pop','shake'));
+  $('stage').appendChild(card);cardEl=card;
+  if(LS.bins){makeDraggable(card);return;}
+  const box=$('answers');box.innerHTML='';box.className='answers '+(v.layout||'');
+  box.style.gridTemplateColumns=v.layout?'':`repeat(${v.btns.length},1fr)`;
+  v.btns.forEach(b=>{
+    const el=document.createElement('button');el.className='ans '+b.cls;el.innerHTML=b.html;el._val=b.val;
+    el.onclick=()=>b.tap?LS.tap(b.val,el):answer(b.val,el);
+    box.appendChild(el);
+  });
+}
+
+function updateBar(){
+  const left=queue.length+(cur&&cardEl?1:0);
+  $('bar').style.width=(done/(done+left||1)*100)+'%';
+}
+
+/* przeciąganie kart do pudełek */
+function binAt(x,y){return binEls().find(b=>{const r=b.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;});}
+function clearHover(){binEls().forEach(b=>b.classList.remove('hover'));}
+function makeDraggable(el){
+  let sx=0,sy=0,drag=false;
+  el.addEventListener('pointerdown',e=>{
+    if(locked)return;
+    drag=true;sx=e.clientX;sy=e.clientY;
+    el.setPointerCapture(e.pointerId);el.classList.add('dragging');el.style.transition='none';
+  });
+  el.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    dx=e.clientX-sx;dy=e.clientY-sy;
+    el.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/25}deg)`;
+    clearHover();const b=binAt(e.clientX,e.clientY);if(b)b.classList.add('hover');
+  });
+  const end=e=>{
+    if(!drag)return;drag=false;el.classList.remove('dragging');clearHover();
+    const b=binAt(e.clientX,e.clientY);
+    if(b)answer(b.dataset.state);else snapBack();
+  };
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+}
+function snapBack(){
+  if(!cardEl)return;
+  cardEl.style.transition='transform .25s';cardEl.style.transform='';dx=dy=0;
+}
+function flyTo(state,cb){
+  const bin=binEls().find(b=>b.dataset.state===state);
+  const r=cardEl.getBoundingClientRect(),br=bin.getBoundingClientRect();
+  const tx=dx+(br.left+br.width/2)-(r.left+r.width/2),ty2=dy+(br.top+br.height/2)-(r.top+r.height/2);
+  cardEl.style.transition='transform .45s ease-in, opacity .45s';
+  cardEl.style.transform=`translate(${tx}px,${ty2}px) scale(.15)`;cardEl.style.opacity='0';
+  later(()=>{
+    const c=bin.querySelector('.count');c.textContent=+c.textContent+1;
+    bin.classList.remove('bump');void bin.offsetWidth;bin.classList.add('bump');
+    done++;cb&&cb();
+  },450);
+}
+
+function answer(val,el){
+  if(locked||!cardEl)return;
+  locked=true;
+  const c=cur,want=LS.want?LS.want(c):c.a;
+  if(val===want){
+    sndGood();
+    if(!c.retry)gotStar();
+    toast(one(PRAISE));
+    if(LS.bins)flyTo(val,()=>later(nextCard,120));
+    else{el.classList.add('good');done++;later(nextCard,650);}
+  }else{
+    sndBad();
+    if(LS.bins){
+      snapBack();later(()=>shake(cardEl),260);
+      binEls().find(b=>b.dataset.state===want).classList.add('hint');
+    }else{
+      shake(cardEl);
+      [...$('answers').children].forEach(b=>b.classList.toggle('hint',b._val===want));
+    }
+    const e=LS.explain(c);
+    later(()=>openScheme('mistake',e.msg,e.f),550);
+  }
+}
+
+function finish(){
+  sndWin();cur=null;
+  const r=firstTry/total,prev=P.best[li],first=!P.done[li];
+  P.best[li]=Math.max(prev,firstTry);P.done[li]=true;saveP();
+  $('endMedal').textContent=medal(r);
+  $('endTitle').textContent=r>=.9?LS.win:r>=.7?'Bardzo dobrze!':'Dobra robota!';
+  $('endText').innerHTML=`Za pierwszym razem dobrze: <b>${firstTry} z ${total}</b> → <b>+${firstTry} ⭐</b>`
+    +(prev>0&&firstTry>prev?'<br>🎉 Nowy rekord!':'')
+    +(r<.9?'<br>Zagraj jeszcze raz, żeby zdobyć 🥇!':'');
+  $('endUnlock').innerHTML=first&&li<4?`🔓 Odblokowana nowa stacja:<br><b>${STATIONS[li+1].title}</b>`:'';
+  $('endNext').classList.toggle('hidden',li>=4);
+  $('question').textContent='';$('part').textContent='';
+  $('endOv').classList.remove('hidden');
+}
+
+/* ---------- Ściąga ---------- */
+document.querySelectorAll('.sc-pics').forEach(d=>d.innerHTML=d.dataset.pics.split(',').map(k=>PICS[k]).join(''));
+document.querySelectorAll('.sc-jar').forEach(d=>d.innerHTML=JARS[d.dataset.jar](COLORS[0]));
+let schemeMode='info';
+function showTab(t){
+  document.querySelectorAll('#scBox .tab').forEach(x=>x.classList.toggle('hidden',+x.dataset.t!==t));
+  document.querySelectorAll('#scTabs button').forEach(b=>b.classList.toggle('on',+b.dataset.t===t));
+}
+function openScheme(mode,msg,f){
+  schemeMode=mode;
+  $('scMsg').innerHTML=msg||'';
+  const box=$('scBox');
+  box.classList.toggle('mist',mode==='mistake');
+  box.classList.toggle('focus',!!f);
+  showTab(li);
+  box.querySelectorAll('[data-f]').forEach(el=>el.classList.toggle('active',el.dataset.f===f));
+  $('scBtn').textContent=mode==='mistake'?'Rozumiem 👍':'Zamknij ✖';
+  $('scModal').classList.remove('hidden');
+  box.scrollTop=0;
+}
+function openInfo(e){if(e)e.preventDefault();if(schemeMode==='mistake'&&!$('scModal').classList.contains('hidden'))return;openScheme('info');}
+$('infoBtn').onclick=openInfo;
+document.querySelectorAll('#scTabs button').forEach(b=>b.onclick=()=>showTab(+b.dataset.t));
+$('scBtn').onclick=()=>{
+  $('scModal').classList.add('hidden');
+  if(schemeMode!=='mistake')return;
+  schemeMode='info';
+  const want=LS.want?LS.want(cur):cur.a;
+  queue.splice(Math.min(queue.length,2+Math.floor(Math.random()*2)),0,{...cur,retry:true});
+  if(LS.bins){binEls().forEach(b=>b.classList.remove('hint'));flyTo(want,()=>later(nextCard,120));}
+  else nextCard();
+};
+$('inStart').onclick=startLesson;
+$('endAgain').onclick=startLesson;
+$('endNext').onclick=()=>openStation(li+1);
+
+/* =====================================================================
+   STACJA 5: SPRAWDZIAN
+   ===================================================================== */
+function model(type){
+  const Pt=[];
+  if(type===1){for(let r=0;r<10;r++)for(let i=0;i<11;i++)Pt.push([6+i*9.2+(r%2?4.6:0),8+r*9.2])}
+  else if(type===2){for(let r=0;r<9;r++)for(let i=0;i<9;i++){if((i*3+r*5)%6===0)continue;Pt.push([8+i*11+(r%2?5:0)+((i*7+r*13)%5)-2,8+r*11+((i*11+r*3)%5)-2])}}
+  else Pt.push([32,28],[70,24],[52,56],[24,66],[74,74]);
+  const lim=type===3?44:39;
+  return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#8a97a8" stroke-width="2"/>${Pt.filter(([x,y])=>Math.hypot(x-50,y-50)<=lim).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.3" fill="#616d7a"/>`).join('')}</svg>`;
+}
+const num=(x,y,n)=>`<circle cx="${x}" cy="${y}" r="11" fill="#fff" stroke="#1e63c8" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e63c8">${n}</text>`;
+const cloud=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-24 10a10 10 0 0 1 4-18a14 14 0 0 1 26-6a11 11 0 0 1 18 10a8 8 0 0 1-2 14z" fill="#fff" stroke="#7d8b99" stroke-width="1.6"/></g>`;
+const tree=(x,y)=>`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-14}" stroke="#6d4c41" stroke-width="2"/><path d="M${x-10} ${y-13}a6 6 0 0 1 2-10a7 7 0 0 1 12-3a6 6 0 0 1 6 8a5 5 0 0 1-2 5z" fill="#c8e6c9" stroke="#558b2f" stroke-width="1.5"/>`;
+const pine=(x,y)=>`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-6}" stroke="#6d4c41" stroke-width="2"/><polygon points="${x},${y-32} ${x-8},${y-18} ${x-4},${y-18} ${x-11},${y-6} ${x+11},${y-6} ${x+4},${y-18} ${x+8},${y-18}" fill="#c8e6c9" stroke="#2e7d32" stroke-width="1.5"/>`;
+const INTRO={
+  models:()=>`<svg viewBox="0 0 330 120" width="330">${[1,2,3].map((t,i)=>`<g transform="translate(${10+i*110} 0)">${model(t).replace('<svg viewBox="0 0 100 100">','<svg width="90" height="90" viewBox="0 0 100 100">')}<g transform="translate(45 106)">${num(0,0,t)}</g></g>`).join('')}</svg>`,
+  thermo:()=>{
+    const y=t=>30+(40-t)*2.6;
+    let s=`<svg viewBox="0 0 130 240" width="120"><rect x="14" y="8" width="102" height="228" rx="24" fill="#f5f7fa" stroke="#b0bec5" stroke-width="2"/><text x="92" y="30" font-size="14" font-weight="bold" fill="#455a64">°C</text><rect x="59" y="22" width="12" height="180" rx="6" fill="#fff" stroke="#90a4ae" stroke-width="1.5"/><circle class="tcol" cx="65" cy="212" r="13" fill="#e53935"/><rect class="tcol" x="61" y="${y(0)}" width="8" height="${210-y(0)}" fill="#e53935"/>`;
+    for(let t=-20;t<=40;t+=2){const yy=y(t),big=t%10===0;s+=`<line x1="${big?44:50}" x2="58" y1="${yy}" y2="${yy}" stroke="#455a64" stroke-width="${big?1.8:1}"/>`;if(big)s+=`<text x="41" y="${yy+4}" text-anchor="end" font-size="15" font-weight="bold" fill="${t<0?'#1e63c8':'#c62828'}">${t<0?'−'+(-t):t}</text>`}
+    return s+'</svg>';
+  },
+  cycle:()=>`<svg viewBox="0 0 360 220" width="400"><defs><marker id="arC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1e63c8"/></marker></defs>
+<path d="M0 220V150Q35 72 70 64Q86 70 98 96Q140 146 220 166Q255 174 280 188L280 220Z" fill="#f1f8e9" stroke="#7d8b99" stroke-width="1.8"/>
+<path d="M100 106Q145 152 225 173Q256 181 276 194" stroke="#64b5f6" stroke-width="2.5" fill="none"/>
+<rect x="262" y="190" width="98" height="30" fill="#e3f2fd" stroke="none"/>
+${[194,204,214].map(y=>`<path d="M262 ${y}q8-4 16 0t16 0t16 0t16 0t16 0t16 0" stroke="#64b5f6" stroke-width="1.6" fill="none"/>`).join('')}
+${tree(138,132)}${pine(162,143)}${tree(188,154)}
+${Array.from({length:12},(_,i)=>`<circle cx="${50+(i*11)%44}" cy="${44+(i*7)%20}" r="1.6" fill="#fff" stroke="#7d8b99" stroke-width=".8"/>`).join('')}
+${Array.from({length:14},(_,i)=>`<ellipse cx="${122+(i*13)%50}" cy="${66+(i*17)%34}" rx="2" ry="3.4" fill="#64b5f6" stroke="#1e63c8" stroke-width=".8"/>`).join('')}
+${cloud(72,24,1.25)}${cloud(146,44,1.25)}${cloud(318,104,.9)}
+<path d="M124 74Q108 82 100 96" stroke="#1e63c8" stroke-width="2.5" fill="none" marker-end="url(#arC)"/>
+<text x="38" y="102" font-size="15" font-weight="bold" fill="#1e63c8">opady</text>
+<path d="M300 84Q240 22 182 40" stroke="#1e63c8" stroke-width="2.5" fill="none" marker-end="url(#arC)"/>
+<text x="246" y="26" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e63c8">przemieszczanie się</text>
+<path d="M238 162Q262 118 300 116" stroke="#1e63c8" stroke-width="2.5" fill="none" marker-end="url(#arC)"/>
+<path d="M300 188Q308 150 316 124" stroke="#1e63c8" stroke-width="2.5" fill="none" marker-end="url(#arC)"/>
+<path d="M60 112Q110 176 258 200" stroke="#1e63c8" stroke-width="2.5" fill="none" marker-end="url(#arC)"/>
+${num(334,152,1)}${num(344,98,2)}${num(136,166,3)}</svg>`,
+  scheme:()=>{
+    const box=(x,a,b,bold)=>`<rect x="${x}" y="40" width="84" height="50" rx="8" fill="${bold?'#fff8d6':'#fff'}" stroke="#2f8fdc" stroke-width="2"/>`+(b?`<text x="${x+42}" y="61" text-anchor="middle" font-size="12">${a}</text><text x="${x+42}" y="77" text-anchor="middle" font-size="12">${b}</text>`:`<text x="${x+42}" y="72" text-anchor="middle" font-size="22" font-weight="bold" fill="#1e63c8">${a}</text>`);
+    const arc=(x1,x2,up)=>`<path d="M${x1} ${up?44:86}Q${(x1+x2)/2} ${up?14:116} ${x2} ${up?44:86}" stroke="#2f8fdc" stroke-width="2" fill="none" marker-end="url(#arS)"/>`;
+    return `<svg viewBox="0 0 350 130" width="380"><defs><marker id="arS" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2f8fdc"/></marker></defs>
+${box(4,'stan gazowy –','para wodna')}${box(133,'A','',1)}${box(262,'stan stały –','lód')}
+${arc(84,137,1)}${arc(137,84,0)}${arc(213,266,1)}${arc(266,213,0)}
+<text x="110" y="16" text-anchor="middle" font-size="12" font-weight="bold">skraplanie</text>
+<text x="240" y="16" text-anchor="middle" font-size="12" font-weight="bold">krzepnięcie</text>
+${num(110,118,'B')}${num(240,118,'C')}</svg>`;
+  }
+};
+const T=[
+  {d:1,q:'Wskaż, które przykłady materii są w stanie stałym, które w ciekłym, a które w gazowym.',parts:[{k:'rows',opts:['stały','ciekły','gazowy'],rows:[
+    {pic:'ball',l:'powietrze w piłce',ok:2},{pic:'fork',l:'widelec',ok:0},{pic:'blocks',l:'klocki',ok:0},
+    {pic:'bottle',l:'woda mineralna',ok:1},{pic:'milk',l:'mleko',ok:1},{pic:'kettle',l:'para wodna',ok:2}]}]},
+  {d:2,q:'Dopasuj do przykładów materii (A, B, C) właściwe modele drobinowe (1, 2, 3).',intro:'models',parts:[{k:'rows',opts:['1','2','3'],rows:[
+    {pic:'juice',l:'A. sok',ok:1},{pic:'balloon',l:'B. powietrze w balonie',ok:2},{pic:'eraser',l:'C. gumka',ok:0}]}]},
+  {d:1,q:'Wskaż ciało stałe: kruche, sprężyste, twarde i plastyczne.',parts:[{k:'rows',opts:['kruche','sprężyste','twarde','plastyczne'],rows:[
+    {pic:'dough',l:'ciasto',ok:3},{pic:'band',l:'guma do ćwiczeń',ok:1},{pic:'fence',l:'stalowe ogrodzenie',ok:2},{pic:'cookies',l:'ciastka',ok:0}]}]},
+  {d:1,q:'Wskaż poprawne dokończenie zdania.',parts:[{k:'choice',t:'Woda jest nieściśliwa, ponieważ drobiny cieczy…',opts:[
+    'są blisko siebie i są w ciągłym ruchu.','są daleko od siebie i są w ciągłym ruchu.',
+    'są blisko siebie i nie mogą się swobodnie przemieszczać.','są daleko od siebie i nie mogą się swobodnie przemieszczać.'],ok:0}]},
+  {d:2,q:'Na rysunku jest termometr zaokienny.',intro:'thermo',parts:[
+    {k:'num',lbl:'a)',t:'Odczytaj temperaturę.',ok:0,unit:'°C'},
+    {k:'choice',lbl:'b)',t:'W jakim stanie będzie woda, gdy na kilka godzin wystawimy ją na zewnątrz?',opts:[
+      'Tylko w stanie ciekłym.','Tylko w stanie gazowym.','Tylko w stanie stałym (lód).','W stanie stałym i gazowym.'],ok:2}]},
+  {d:2,q:'W drodze do szkoły Ola zauważyła na asfalcie kałużę. Kiedy po południu wracała do domu, kałuży już nie było. Co się stało?',parts:[{k:'choice',opts:[
+    'Woda w kałuży zamarzła.','Woda w kałuży wyparowała.','Woda w kałuży wsiąkła w asfalt.','Woda w kałuży zamieniła się w asfalt.'],ok:1}]},
+  {d:2,q:'Radek narysował obieg wody w przyrodzie. Które etapy oznaczył numerami 1, 2 i 3?',intro:'cycle',parts:[{k:'rows',opts:['parowanie','skraplanie','spływ do mórz i oceanów','krzepnięcie'],rows:[
+    {l:'1',ok:0},{l:'2',ok:1},{l:'3',ok:2}]}]},
+  {d:2,q:'Przyporządkuj właściwości do rodzaju wody.',key:'woda pitna: B, C, D · woda z akwarium: A, E, F',parts:[{k:'rows',opts:['woda pitna','woda z akwarium'],rows:[
+    {l:'A. Mętna',ok:1},{l:'B. Przejrzysta',ok:0},{l:'C. Bezbarwna',ok:0},{l:'D. Bez zapachu',ok:0},{l:'E. Lekko zielonkawa',ok:1},{l:'F. Może mieć zapach',ok:1}]}]},
+  {d:2,q:'Krzyś narysował schemat zmian stanów skupienia wody. Uzupełnij, co oznaczają litery A, B i C.',intro:'scheme',parts:[{k:'rows',opts:['stan ciekły – woda','parowanie','topnienie','skraplanie','krzepnięcie'],rows:[
+    {l:'A',ok:0},{l:'B',ok:1},{l:'C',ok:2}]}]}
+];
+const MAX=T.reduce((s,t)=>s+t.d,0);
+const LET='ABCD';
+const lbl=p=>(p.lbl?p.lbl+' ':'')+(p.t||'');
+function key(t){
+  if(t.key)return t.key;
+  return t.parts.map(p=>(p.lbl?p.lbl+' ':'')+(p.k==='rows'?p.rows.map(r=>`${r.l} – ${p.opts[r.ok]}`).join(', ')
+    :p.k==='choice'?`${LET[p.ok]}. ${p.opts[p.ok]}`:`${p.ok} ${p.unit}`)).join(' · ');
+}
+let xi=0,gems=0,res=[],sel=[];
+function xShow(id){['xStart','xGame','xEnd','xPrint'].forEach(x=>$(x).classList.toggle('hidden',x!==id));window.scrollTo(0,0);}
+function updGems(){$('xGems').textContent=gems+' ⭐';}
+function openExam(){run++;li=4;show('exam');gems=0;updGems();xShow('xStart');}
+function examStart(){xi=0;gems=0;res=[];updGems();xShow('xGame');examRender();}
+function partHTML(p,pi){
+  let h=`<div class="xpart">${p.t?`<div class="xpt">${lbl(p)}</div>`:''}`;
+  if(p.k==='rows')h+=`<div class="xrows">${p.rows.map((r,ri)=>`<div class="xrow${r.pic?'':' big'}">${r.pic?`<div class="xpic">${PICS[r.pic]}</div>`:''}<div class="xlbl">${r.l}</div><div class="xopts">${p.opts.map((o,oi)=>`<button class="xo" data-p="${pi}" data-r="${ri}" data-o="${oi}">${o}</button>`).join('')}</div></div>`).join('')}</div>`;
+  else if(p.k==='choice')h+=`<div class="xchoice">${p.opts.map((o,oi)=>`<button class="xo" data-p="${pi}" data-o="${oi}"><b>${LET[oi]}.</b>${o}</button>`).join('')}</div>`;
+  else h+=`<div class="xnum" id="num${pi}"><button class="iconbtn" data-p="${pi}" data-s="-1">−</button><input id="in${pi}" data-p="${pi}" inputmode="decimal" placeholder="?" autocomplete="off"><span>${p.unit}</span><button class="iconbtn" data-p="${pi}" data-s="1">+</button></div>`;
+  return h+'</div>';
+}
+function examRender(){
+  const t=T[xi];
+  sel=t.parts.map(p=>p.k==='rows'?p.rows.map(()=>null):null);
+  $('xProg').innerHTML=T.map((_,i)=>`<i class="${i<xi?(res[i]?'ok':'bad'):i===xi?'cur':''}"></i>`).join('');
+  $('xTn').innerHTML=`<span>Zadanie ${xi+1} z ${T.length}</span><span>${'⭐'.repeat(t.d)}</span>`;
+  $('xQ').textContent=t.q;
+  $('xIntro').innerHTML=t.intro?INTRO[t.intro]():'';
+  $('xParts').innerHTML=t.parts.map(partHTML).join('');
+  $('xFb').className='xfb hidden';
+  $('xCheck').classList.remove('hidden');$('xNext').classList.add('hidden');
+  upd();window.scrollTo(0,0);
+}
+const toNum=s=>parseFloat(String(s).replace('−','-').replace(',','.'));
+function upd(){$('xCheck').disabled=!sel.every(s=>Array.isArray(s)?s.every(x=>x!==null):s!==null&&s!==''&&!isNaN(toNum(s)));}
+$('xParts').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  const p=+b.dataset.p;
+  if(b.dataset.s){const inp=$('in'+p);const v=(toNum(inp.value)||0)+(+b.dataset.s);inp.value=v;sel[p]=String(v);sndTap();upd();return;}
+  if(b.dataset.r!==undefined)sel[p][+b.dataset.r]=+b.dataset.o;else sel[p]=+b.dataset.o;
+  b.parentNode.querySelectorAll('.xo').forEach(x=>x.classList.toggle('sel',x===b));
+  sndTap();upd();
+});
+$('xParts').addEventListener('input',e=>{if(e.target.dataset.p!==undefined){sel[+e.target.dataset.p]=e.target.value.trim();upd();}});
+function mark(btns,ok,chosen){btns.forEach(b=>{const o=+b.dataset.o;b.disabled=true;if(o===ok)b.classList.add('good');else if(o===chosen)b.classList.add('bad');});}
+function examCheck(){
+  const t=T[xi];let all=true;
+  t.parts.forEach((p,pi)=>{
+    if(p.k==='rows')p.rows.forEach((r,ri)=>{mark($('xParts').querySelectorAll(`.xo[data-p="${pi}"][data-r="${ri}"]`),r.ok,sel[pi][ri]);if(sel[pi][ri]!==r.ok)all=false;});
+    else if(p.k==='choice'){mark($('xParts').querySelectorAll(`.xo[data-p="${pi}"]`),p.ok,sel[pi]);if(sel[pi]!==p.ok)all=false;}
+    else{
+      const ok=toNum(sel[pi])===p.ok,box=$('num'+pi);
+      box.classList.add(ok?'good':'bad');$('in'+pi).disabled=true;box.querySelectorAll('button').forEach(b=>b.disabled=true);
+      if(!ok){all=false;box.insertAdjacentHTML('beforeend',`<span class="fix">→ ${p.ok} ${p.unit}</span>`);}
+    }
+  });
+  res[xi]=all;if(all){gems+=t.d;updGems();}
+  const fb=$('xFb');fb.className='xfb '+(all?'ok':'no');
+  fb.textContent=all?`${one(PRAISE)} +${t.d} ⭐`:'Nie tym razem. Zielone odpowiedzi są poprawne.';
+  beep(all?[660,880,1100]:[300,220],all?.1:.16,all?'sine':'square');
+  $('xCheck').classList.add('hidden');
+  $('xNext').textContent=xi<T.length-1?'Dalej ›':'Wynik 🏆';$('xNext').classList.remove('hidden');
+}
+function examNext(){if(xi<T.length-1){xi++;examRender();}else examEnd();}
+function examEnd(){
+  xShow('xEnd');
+  const prev=P.best[4];P.best[4]=Math.max(prev,gems);P.done[4]=true;saveP();
+  $('xMedal').textContent=medal(gems/MAX);
+  $('xEndGems').textContent=`${gems} / ${MAX} ⭐`+(prev>0&&gems>prev?' 🎉':'');
+  $('xEndMsg').textContent=gems===MAX?'Mistrz materii! Wszystkie gwiazdki! 🏆':gems>=11?'Bardzo dobrze! 🌟':gems>=6?'Nieźle! Powtórz zadania oznaczone ❌.':'Zagraj jeszcze raz w stacje 1–4 i spróbuj ponownie 🙂';
+  $('xEndList').innerHTML=T.map((t,i)=>`<li class="${res[i]?'ok':'no'}"><b>${res[i]?'✅':'❌'} Zadanie ${i+1}</b> ${res[i]?'+'+'⭐'.repeat(t.d):`<div class="key">Poprawnie: ${key(t)}</div>`}</li>`).join('');
+  beep(gems>=MAX/2?[523,659,784,1047]:[392,330],.14);
+}
+$('xStartBtn').onclick=examStart;$('xCheck').onclick=examCheck;$('xNext').onclick=examNext;$('xAgain').onclick=examStart;
+
+function renderPrint(){
+  $('paper').innerHTML=`<h1>Sprawdź wiedzę i umiejętności – Materia</h1>
+<div class="who">Imię i nazwisko: ____________________________ &nbsp; Klasa: ______ &nbsp; Data: ____________</div>
+<p class="prules">Za każde poprawnie rozwiązane zadanie otrzymasz gwiazdki ★. Liczy się tylko całe poprawnie rozwiązane zadanie. Zaznacz ☐ właściwe odpowiedzi.</p>`+
+  T.map((t,i)=>`<section class="ptask"><h3>${i+1}. ${t.q} <em>${'★'.repeat(t.d)}</em></h3>${t.intro?`<div class="pintro i-${t.intro}">${INTRO[t.intro]()}</div>`:''}${t.parts.map(p=>{
+    let h=p.t?`<div class="ppt">${lbl(p)}</div>`:'';
+    if(p.k==='rows')h+=`<div class="prows">${p.rows.map(r=>`<div class="prow">${r.pic?`<div class="ppic">${PICS[r.pic]}</div>`:''}<div><b>${r.l}</b><div class="pboxes">${p.opts.map(o=>`<span>☐ ${o}</span>`).join('')}</div></div></div>`).join('')}</div>`;
+    else if(p.k==='choice')h+=`<div class="pchoice">${p.opts.map((o,oi)=>`<div>☐ <b>${LET[oi]}.</b> ${o}</div>`).join('')}</div>`;
+    else h+=`<div class="pnum">Temperatura: ____________ ${p.unit}</div>`;
+    return h;}).join('')}</section>`).join('')+
+  `<section class="pkey"><h2>Odpowiedzi</h2><ol>${T.map(t=>`<li>${key(t)} <em>(${'★'.repeat(t.d)})</em></li>`).join('')}</ol><p><b>Razem: ${MAX} ★</b></p></section>`;
+}
+
+/* =====================================================================
+   MAPA WYPRAWY
+   ===================================================================== */
+const DOTS=`<svg viewBox="0 0 64 52"><g fill="#3f8ee0"><circle cx="8" cy="44" r="5"/><circle cx="19" cy="44" r="5"/><circle cx="8" cy="33" r="5"/><circle cx="19" cy="33" r="5"/><circle cx="32" cy="44" r="5"/><circle cx="40" cy="37" r="5"/><circle cx="33" cy="30" r="5"/><circle cx="50" cy="12" r="5"/><circle cx="58" cy="38" r="5"/><circle cx="46" cy="26" r="4"/></g></svg>`;
+const STATIONS=[
+  {lesson:'Lekcja 1 · Materia wokół nas',title:'Stały, ciekły czy gazowy?',desc:'Obrazki, nazwy i opisy: ciało stałe, ciecz czy gaz?',badge:'🧊',max:20},
+  {lesson:'Lekcja 2 · Materia jest zbudowana z drobin',title:'Gdzie są drobiny?',desc:'Jak ułożone są drobiny w ciałach stałych, cieczach i gazach?',badge:DOTS,max:15},
+  {lesson:'Lekcja 3 · Woda w trzech stanach',title:'Woda w trzech stanach',desc:'Lód, woda czy para? Odczytaj termometr.',badge:'🌡️',max:16},
+  {lesson:'Lekcja 4 · Zmiany stanów skupienia',title:'Zmiany stanów wody',desc:'Topnienie, krzepnięcie, parowanie, skraplanie i obieg wody.',badge:'🌧️',max:16},
+  {lesson:'Rozdział III · Sprawdzian',title:'Sprawdź wiedzę i umiejętności',desc:'9 zadań z całego rozdziału. Zbierz wszystkie ⭐!',badge:'🏆',max:MAX}
+];
+function renderMap(){
+  const tot=P.best.reduce((a,b)=>a+b,0),max=STATIONS.reduce((a,s)=>a+s.max,0);
+  $('mTotal').innerHTML=`⭐ <b>${tot}</b> / ${max}`;
+  const nextI=STATIONS.findIndex((s,i)=>isOpen(i)&&!P.done[i]);
+  $('trail').innerHTML=STATIONS.map((s,i)=>{
+    const o=isOpen(i),d=P.done[i];
+    const r=!o?'<span class="medal">🔒</span>':d?`<span class="medal">${medal(P.best[i]/s.max)}</span>⭐ ${P.best[i]}/${s.max}`:'<span class="medal">▶️</span>Graj';
+    return `<button class="stn s${i+1}${o?'':' locked'}${i===nextI?' next':''}" data-i="${i}">
+      <span class="badge">${s.badge}</span>
+      <span class="info"><span class="lesson">Stacja ${i+1} · ${s.lesson}</span><span class="t">${s.title}</span><span class="d">${o?s.desc:'Ukończ poprzednią stację, żeby ją odblokować.'}</span></span>
+      <span class="res">${r}</span></button>`;
+  }).join('');
+}
+$('trail').onclick=e=>{const b=e.target.closest('.stn');if(!b||b.classList.contains('locked'))return;openStation(+b.dataset.i);};
+function openStation(i){if(!isOpen(i))return;if(i<4)openLesson(i);else openExam();}
+
+/* =====================================================================
+   EKRANY I ADRESY
+   ===================================================================== */
+function show(id){
+  ['map','play','exam'].forEach(s=>$(s).classList.toggle('on',s===id));
+  document.body.classList.toggle('lock',id==='play');
+  ['inOv','endOv','scModal'].forEach(o=>$(o).classList.add('hidden'));
+  schemeMode='info';
+  window.scrollTo(0,0);
+}
+function showMap(){run++;renderMap();show('map');}
+function goMap(){if(location.hash==='#druk')location.hash='';else showMap();}
+document.querySelectorAll('.homeBtn').forEach(b=>b.onclick=goMap);
+function route(){
+  if(location.hash==='#wszystko')ALL=true;
+  if(location.hash==='#druk'){openExam();renderPrint();xShow('xPrint');}
+  else showMap();
+}
+window.addEventListener('hashchange',route);
+route();
+</script>
 </body>
 </html>
